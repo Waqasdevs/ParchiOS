@@ -1,4 +1,4 @@
-import { db } from './db';
+import { db, type ParchiOSDatabase } from './db';
 import type { SyncMutation } from '@/types';
 import { createClient, type SupabaseClient, type RealtimeChannel } from '@supabase/supabase-js';
 
@@ -146,6 +146,9 @@ class SyncManager {
   private realtimeChannel: RealtimeChannel | null = null;
   private activeUrl: string | null = null;
   private activeKey: string | null = null;
+  private activeDb: ParchiOSDatabase = db;
+  private sandboxOnly: boolean = false;
+  private initTimer: ReturnType<typeof setTimeout> | null = null;
 
   constructor() {
     if (typeof window !== 'undefined') {
@@ -159,8 +162,44 @@ class SyncManager {
       }, 20000);
 
       // Initialize cloud sync and pull after short delay
-      setTimeout(() => this.initCloud(), 1500);
+      this.initTimer = setTimeout(() => {
+        if (!this.sandboxOnly) {
+          this.initCloud();
+        }
+      }, 1500);
     }
+  }
+
+  public async configureContext(options: {
+    db?: ParchiOSDatabase;
+    sandboxOnly?: boolean;
+  }): Promise<void> {
+    if (options.db) {
+      this.activeDb = options.db;
+    }
+    this.sandboxOnly = Boolean(options.sandboxOnly);
+
+    if (this.sandboxOnly) {
+      if (this.initTimer) {
+        clearTimeout(this.initTimer);
+        this.initTimer = null;
+      }
+      this.hasCloudConfig = false;
+      this.cloudSyncError = null;
+      this.supabaseClient = null;
+      if (this.realtimeChannel) {
+        try {
+          await this.realtimeChannel.unsubscribe();
+        } catch {
+          // ignore
+        }
+        this.realtimeChannel = null;
+      }
+      await this.emitStatus();
+      return;
+    }
+
+    await this.initCloud();
   }
 
   public subscribe(listener: SyncListener): () => void {
@@ -172,8 +211,9 @@ class SyncManager {
   }
 
   public async getCredentials(): Promise<{ url: string; key: string } | null> {
+    if (this.sandboxOnly) return null;
     try {
-      const settings = await db.settings.get('default');
+      const settings = await this.activeDb.settings.get('default');
       const envUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || '';
       const envKey = (process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || '').trim();
 
@@ -183,15 +223,15 @@ class SyncManager {
       // Auto-heal: If local settings contain the opaque 'sb_publishable_' key and env has the valid JWT anon key, auto-migrate!
       if (rawKey.startsWith('sb_publishable_') && envKey.startsWith('eyJ')) {
         rawKey = envKey;
-        await db.settings.update('default', { supabaseAnonKey: envKey }).catch(() => {});
+        await this.activeDb.settings.update('default', { supabaseAnonKey: envKey }).catch(() => {});
       } else if (!rawKey && envKey) {
         rawKey = envKey;
-        await db.settings.update('default', { supabaseAnonKey: envKey }).catch(() => {});
+        await this.activeDb.settings.update('default', { supabaseAnonKey: envKey }).catch(() => {});
       }
 
       if (!rawUrl && envUrl) {
         rawUrl = envUrl;
-        await db.settings.update('default', { supabaseUrl: envUrl }).catch(() => {});
+        await this.activeDb.settings.update('default', { supabaseUrl: envUrl }).catch(() => {});
       }
 
       const url = cleanSupabaseUrl(rawUrl);
@@ -263,16 +303,16 @@ class SyncManager {
 
       if (cloudOrders && cloudOrders.length > 0) {
         const camelOrders = cloudOrders.map(toCamelCase);
-        await db.orders.bulkPut(camelOrders as any);
+        await this.activeDb.orders.bulkPut(camelOrders as any);
       }
 
       // Pull tables
       const { data: cloudTables } = await supabase.from('tables').select('*');
       if (cloudTables && cloudTables.length > 0) {
         const camelTables = cloudTables.map(toCamelCase);
-        await db.diningTables.bulkPut(camelTables as any);
+        await this.activeDb.diningTables.bulkPut(camelTables as any);
       } else {
-        const localTables = await db.diningTables.toArray();
+        const localTables = await this.activeDb.diningTables.toArray();
         if (localTables.length > 0) {
           const snakeTables = localTables.map(t => {
             const s = sanitizeEntityData('tables', t);
@@ -289,9 +329,9 @@ class SyncManager {
       const hasHfcDeals = cloudCats?.some(c => c.id === 'cat-deals');
       if (cloudCats && cloudCats.length >= 10 && hasHfcDeals) {
         const camelCats = cloudCats.map(toCamelCase);
-        await db.categories.bulkPut(camelCats as any);
+        await this.activeDb.categories.bulkPut(camelCats as any);
       } else {
-        const localCats = await db.categories.toArray();
+        const localCats = await this.activeDb.categories.toArray();
         if (localCats.length > 0) {
           const snakeCats = localCats.map(c => {
             const s = sanitizeEntityData('categories', c);
@@ -323,9 +363,9 @@ class SyncManager {
           }
           return item;
         });
-        await db.menuItems.bulkPut(camelItems as any);
+        await this.activeDb.menuItems.bulkPut(camelItems as any);
       } else {
-        const localItems = await db.menuItems.toArray();
+        const localItems = await this.activeDb.menuItems.toArray();
         if (localItems.length > 0) {
           const snakeItems = localItems.map(m => {
             const s = sanitizeEntityData('menuItems', m);
@@ -343,9 +383,9 @@ class SyncManager {
       const { data: cloudStock } = await supabase.from('stock').select('*');
       if (cloudStock && cloudStock.length > 0) {
         const camelStock = cloudStock.map(toCamelCase);
-        await db.stock.bulkPut(camelStock as any);
+        await this.activeDb.stock.bulkPut(camelStock as any);
       } else {
-        const localStock = await db.stock.toArray();
+        const localStock = await this.activeDb.stock.toArray();
         if (localStock.length > 0) {
           const snakeStock = localStock.map(s => {
             const sn = sanitizeEntityData('stock', s);
@@ -404,9 +444,9 @@ class SyncManager {
           async (payload: any) => {
             if (payload.eventType === 'INSERT' || payload.eventType === 'UPDATE') {
               const camel = toCamelCase(payload.new);
-              await db.orders.put(camel as any);
+              await this.activeDb.orders.put(camel as any);
             } else if (payload.eventType === 'DELETE' && payload.old?.id) {
-              await db.orders.delete(payload.old.id);
+              await this.activeDb.orders.delete(payload.old.id);
             }
           }
         )
@@ -416,9 +456,9 @@ class SyncManager {
           async (payload: any) => {
             if (payload.eventType === 'INSERT' || payload.eventType === 'UPDATE') {
               const camel = toCamelCase(payload.new);
-              await db.diningTables.put(camel as any);
+              await this.activeDb.diningTables.put(camel as any);
             } else if (payload.eventType === 'DELETE' && payload.old?.id) {
-              await db.diningTables.delete(payload.old.id);
+              await this.activeDb.diningTables.delete(payload.old.id);
             }
           }
         )
@@ -428,9 +468,9 @@ class SyncManager {
           async (payload: any) => {
             if (payload.eventType === 'INSERT' || payload.eventType === 'UPDATE') {
               const camel = toCamelCase(payload.new);
-              await db.menuItems.put(camel as any);
+              await this.activeDb.menuItems.put(camel as any);
             } else if (payload.eventType === 'DELETE' && payload.old?.id) {
-              await db.menuItems.delete(payload.old.id);
+              await this.activeDb.menuItems.delete(payload.old.id);
             }
           }
         )
@@ -443,7 +483,9 @@ class SyncManager {
   private async emitStatus() {
     let pendingCount = 0;
     try {
-      pendingCount = await db.syncQueue.filter(m => !m.synced).count();
+      pendingCount = this.sandboxOnly
+        ? 0
+        : await this.activeDb.syncQueue.filter(m => !m.synced).count();
       const creds = await this.getCredentials();
       this.hasCloudConfig = !!creds;
     } catch {
@@ -507,7 +549,12 @@ class SyncManager {
       synced: false
     };
 
-    await db.syncQueue.put(mutation);
+    if (this.sandboxOnly) {
+      await this.emitStatus();
+      return;
+    }
+
+    await this.activeDb.syncQueue.put(mutation);
     await this.emitStatus();
 
     // If online, immediately try to sync
@@ -518,13 +565,13 @@ class SyncManager {
 
   // Drain the pending mutations
   public async processQueue(): Promise<void> {
-    if (this.isSyncing || !this.isOnline) return;
+    if (this.sandboxOnly || this.isSyncing || !this.isOnline) return;
 
     try {
       this.isSyncing = true;
       await this.emitStatus();
 
-      const pending = await db.syncQueue.filter(m => !m.synced).toArray();
+      const pending = await this.activeDb.syncQueue.filter(m => !m.synced).toArray();
       if (pending.length === 0) {
         this.isSyncing = false;
         await this.emitStatus();
@@ -610,7 +657,7 @@ class SyncManager {
           }
 
           if (processedIds.length > 0) {
-            await db.syncQueue.where('id').anyOf(processedIds).delete();
+            await this.activeDb.syncQueue.where('id').anyOf(processedIds).delete();
           }
 
           syncSucceeded = true;
@@ -637,6 +684,9 @@ class SyncManager {
 
   // User-initiated or triggerable full sync (Push local queue + Pull cloud updates)
   public async forceSync(): Promise<{ success: boolean; error?: string }> {
+    if (this.sandboxOnly) {
+      return { success: true };
+    }
     await this.processQueue();
     if (this.cloudSyncError) {
       return { success: false, error: this.cloudSyncError };
@@ -647,7 +697,7 @@ class SyncManager {
 
   // Clear stuck offline mutations from the local sync queue
   public async clearQueue(): Promise<void> {
-    await db.syncQueue.clear();
+    await this.activeDb.syncQueue.clear();
     this.cloudSyncError = null;
     await this.emitStatus();
   }

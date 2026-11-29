@@ -40,6 +40,8 @@ interface AppleSidebarProps {
   onOpenPinSwitch: () => void;
   onOpenInstall?: () => void;
   onCloseMobile?: () => void;
+  badgeText?: string;
+  subtitle?: string;
 }
 
 export const AppleSidebar: React.FC<AppleSidebarProps> = ({
@@ -52,6 +54,8 @@ export const AppleSidebar: React.FC<AppleSidebarProps> = ({
   onOpenPinSwitch,
   onOpenInstall,
   onCloseMobile,
+  badgeText = 'Demo',
+  subtitle = 'Restaurant POS & KOT',
 }) => {
   const navItems = [
     { id: 'pos' as NavTab, label: 'POS Terminal', icon: UtensilsCrossed, badge: 0 },
@@ -78,10 +82,10 @@ export const AppleSidebar: React.FC<AppleSidebarProps> = ({
               <h1 className="font-bold text-sm 2xl:text-base tracking-tight text-neutral-900 dark:text-neutral-100 flex items-center gap-1.5">
                 parchiOS
                 <span className="text-[9px] 2xl:text-[10px] font-semibold uppercase px-1.5 py-0.5 rounded-full bg-rush/10 text-rush">
-                  Demo
+                  {badgeText}
                 </span>
               </h1>
-              <p className="text-[11px] 2xl:text-xs text-neutral-500 dark:text-neutral-400 font-medium truncate">Restaurant POS &amp; KOT</p>
+              <p className="text-[11px] 2xl:text-xs text-neutral-500 dark:text-neutral-400 font-medium truncate">{subtitle}</p>
             </div>
           </div>
 

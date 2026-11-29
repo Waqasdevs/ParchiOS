@@ -11,6 +11,7 @@ import type {
   SyncMutation 
 } from '@/types';
 import { HFC_CATEGORIES, HFC_MENU_ITEMS } from '@/lib/initialCatalog';
+import type { DemoPreset } from '@/lib/presets/types';
 
 export class ParchiOSDatabase extends Dexie {
   orders!: DexieTable<Order, string>;
@@ -23,8 +24,8 @@ export class ParchiOSDatabase extends Dexie {
   settings!: DexieTable<RestaurantSettings, string>;
   syncQueue!: DexieTable<SyncMutation, string>;
 
-  constructor() {
-    super('ParchiOS_Demo_DB');
+  constructor(dbName: string = 'ParchiOS_Demo_DB') {
+    super(dbName);
     this.version(1).stores({
       orders: 'id, token, type, status, tableNumber, paymentStatus, createdAt',
       diningTables: 'id, number, zone, status',
@@ -44,13 +45,45 @@ export class ParchiOSDatabase extends Dexie {
 
 export const db = new ParchiOSDatabase();
 
-// Pre-seeded Initial Database Data for parchiOS Demo
-export async function seedInitialData() {
-  const existingSettings = await db.settings.get('default');
+const demoDbCache = new Map<string, ParchiOSDatabase>();
+demoDbCache.set('ParchiOS_Demo_DB', db);
+
+export function getDemoDatabase(dbName: string = 'ParchiOS_Demo_DB'): ParchiOSDatabase {
+  const existing = demoDbCache.get(dbName);
+  if (existing) return existing;
+  const created = new ParchiOSDatabase(dbName);
+  demoDbCache.set(dbName, created);
+  return created;
+}
+
+// Pre-seeded Initial Database Data for parchiOS Demo or Client Preset
+export async function seedInitialData(
+  targetDb: ParchiOSDatabase = db,
+  preset?: DemoPreset | null
+) {
+  const existingSettings = await targetDb.settings.get('default');
+
+  if (preset) {
+    if (existingSettings) {
+      return;
+    }
+
+    await targetDb.settings.put(preset.settings);
+    await targetDb.categories.bulkPut(preset.categories);
+    await targetDb.stock.bulkPut(preset.stock);
+    await targetDb.menuItems.bulkPut(preset.menuItems);
+    await targetDb.diningTables.bulkPut(preset.tables);
+    await targetDb.employees.bulkPut(preset.employees);
+    await targetDb.shifts.put(preset.initialShift);
+    if (preset.sampleOrders.length > 0) {
+      await targetDb.orders.bulkPut(preset.sampleOrders);
+    }
+    return;
+  }
 
   if (existingSettings) {
     // Migration: Ensure all items have a sequential itemNumber (1 to 135+)
-    const allDbItems = await db.menuItems.toArray();
+    const allDbItems = await targetDb.menuItems.toArray();
     const needsNumbering = allDbItems.some(i => !i.itemNumber) || (allDbItems.length > 0 && !allDbItems.find(i => i.id === 'deal-1')?.itemNumber);
     if (needsNumbering && allDbItems.length > 0) {
       const catalogNumMap = new Map<string, number>();
@@ -67,15 +100,15 @@ export async function seedInitialData() {
         }
         return item;
       });
-      await db.menuItems.bulkPut(updated);
+      await targetDb.menuItems.bulkPut(updated);
     }
     // Cleanup: Remove legacy stuck demo takeaway order (PARCHI-102)
-    await db.orders.delete('order-demo-102').catch(() => {});
+    await targetDb.orders.delete('order-demo-102').catch(() => {});
     return; // already initialized
   }
 
   // 1. Settings (Generic Pakistani Demo Restaurant)
-  await db.settings.put({
+  await targetDb.settings.put({
     id: 'default',
     restaurantName: 'Parchi Grill & Café',
     tagline: 'Powered by parchiOS Offline-First POS',
