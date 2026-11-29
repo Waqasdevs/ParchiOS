@@ -42,6 +42,8 @@ interface AppleSidebarProps {
   onCloseMobile?: () => void;
   badgeText?: string;
   subtitle?: string;
+  logoUrl?: string;
+  brandTitle?: string;
 }
 
 export const AppleSidebar: React.FC<AppleSidebarProps> = ({
@@ -56,6 +58,8 @@ export const AppleSidebar: React.FC<AppleSidebarProps> = ({
   onCloseMobile,
   badgeText = 'Demo',
   subtitle = 'Restaurant POS & KOT',
+  logoUrl = '/icon-192.png',
+  brandTitle = 'parchiOS',
 }) => {
   const navItems = [
     { id: 'pos' as NavTab, label: 'POS Terminal', icon: UtensilsCrossed, badge: 0 },
@@ -76,14 +80,16 @@ export const AppleSidebar: React.FC<AppleSidebarProps> = ({
         <div className="flex items-center justify-between gap-2.5 2xl:gap-3">
           <div className="flex items-center gap-2.5 2xl:gap-3 min-w-0">
             <div className="w-8 h-8 2xl:w-10 2xl:h-10 rounded-xl 2xl:rounded-2xl bg-ink overflow-hidden shadow-apple-sm shrink-0 flex items-center justify-center border border-black/5 dark:border-white/10">
-              <img src="/icon-192.png" alt="ParchiOS Logo" className="w-full h-full object-cover" />
+              <img src={logoUrl} alt={`${brandTitle} Logo`} className="w-full h-full object-cover" />
             </div>
             <div className="min-w-0">
-              <h1 className="font-bold text-sm 2xl:text-base tracking-tight text-neutral-900 dark:text-neutral-100 flex items-center gap-1.5">
-                parchiOS
-                <span className="text-[9px] 2xl:text-[10px] font-semibold uppercase px-1.5 py-0.5 rounded-full bg-rush/10 text-rush">
-                  {badgeText}
-                </span>
+              <h1 className="font-bold text-sm 2xl:text-base tracking-tight text-neutral-900 dark:text-neutral-100 flex items-center gap-1.5 min-w-0">
+                <span className="truncate">{brandTitle}</span>
+                {badgeText && (
+                  <span className="text-[9px] 2xl:text-[10px] font-semibold uppercase px-1.5 py-0.5 rounded-full bg-rush/10 text-rush shrink-0">
+                    {badgeText}
+                  </span>
+                )}
               </h1>
               <p className="text-[11px] 2xl:text-xs text-neutral-500 dark:text-neutral-400 font-medium truncate">{subtitle}</p>
             </div>

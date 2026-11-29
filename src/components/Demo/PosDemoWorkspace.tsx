@@ -650,9 +650,19 @@ export const PosDemoWorkspace: React.FC<PosDemoWorkspaceProps> = ({ preset = nul
   const bannerTag = preset?.bannerTag || 'Item Numbers [#1]–[#135] Enabled';
   const sidebarBadge = preset?.badgeText || 'Demo';
   const sidebarSubtitle = preset?.sidebarSubtitle || 'Restaurant POS & KOT';
+  const sidebarLogoUrl = preset?.logoUrl || '/icon-192.png';
+  const sidebarBrandTitle = preset?.brandTitle || 'parchiOS';
+  const isNeutralTheme = Boolean(preset?.themeKey);
 
   return (
-    <div className="flex h-[100dvh] w-full overflow-hidden bg-neutral-100 dark:bg-[#15130F] text-neutral-900 dark:text-neutral-100 font-sans">
+    <div
+      data-client-theme={preset?.themeKey}
+      className={`flex h-[100dvh] w-full overflow-hidden font-sans ${
+        isNeutralTheme
+          ? 'bg-[#F8F2EA] dark:bg-[#200A0C] text-[#2D0D10] dark:text-[#FAF2E8]'
+          : 'bg-neutral-100 dark:bg-[#15130F] text-neutral-900 dark:text-neutral-100'
+      }`}
+    >
       {/* 1. Apple macOS / iPadOS Frosted Sidebar - Desktop */}
       <div className="hidden lg:flex shrink-0">
         <AppleSidebar
@@ -669,6 +679,8 @@ export const PosDemoWorkspace: React.FC<PosDemoWorkspaceProps> = ({ preset = nul
           onOpenInstall={() => setIsInstallModalOpen(true)}
           badgeText={sidebarBadge}
           subtitle={sidebarSubtitle}
+          logoUrl={sidebarLogoUrl}
+          brandTitle={sidebarBrandTitle}
         />
       </div>
 
@@ -702,6 +714,8 @@ export const PosDemoWorkspace: React.FC<PosDemoWorkspaceProps> = ({ preset = nul
               onCloseMobile={() => setIsMobileSidebarOpen(false)}
               badgeText={sidebarBadge}
               subtitle={sidebarSubtitle}
+              logoUrl={sidebarLogoUrl}
+              brandTitle={sidebarBrandTitle}
             />
           </div>
         </div>
@@ -710,36 +724,38 @@ export const PosDemoWorkspace: React.FC<PosDemoWorkspaceProps> = ({ preset = nul
       {/* 2. Main Central Work Area */}
       <main className="flex-1 min-w-0 flex flex-col h-[100dvh] overflow-hidden">
         {/* parchiOS Interactive Demo Top Banner */}
-        <div className="bg-[#201D18] text-neutral-200 px-3 sm:px-4 py-1.5 2xl:py-2 border-b border-white/10 flex items-center justify-between text-[11px] 2xl:text-xs font-medium z-30 shrink-0 gap-2">
-          <div className="flex items-center gap-2 min-w-0">
-            <span className="flex h-2 w-2 relative shrink-0">
-              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-rush opacity-75" />
-              <span className="relative inline-flex rounded-full h-2 w-2 bg-rush" />
-            </span>
-            <span className="text-white font-semibold tracking-tight truncate">{bannerTitle}</span>
-            <span className="text-neutral-400 hidden sm:inline shrink-0">• {bannerSubtitle}</span>
-            <span className="hidden lg:inline px-2 py-0.5 rounded bg-white/10 text-neutral-200 font-mono text-[10px] 2xl:text-[11px] shrink-0">
-              {bannerTag}
-            </span>
-          </div>
-
-          {!preset?.hideBackToOverview ? (
-            <div className="flex items-center gap-2 sm:gap-3 shrink-0">
-              <Link
-                href="/"
-                className="inline-flex items-center gap-1.5 px-2.5 py-0.5 2xl:py-1 rounded-md bg-white/10 hover:bg-white/20 text-white text-[10px] 2xl:text-[11px] font-semibold transition-colors whitespace-nowrap"
-              >
-                ← Back to parchiOS Overview
-              </Link>
-            </div>
-          ) : (
-            <div className="flex items-center gap-2 shrink-0">
-              <span className="px-2.5 py-0.5 rounded-md bg-white/10 text-neutral-200 text-[10px] font-semibold whitespace-nowrap">
-                Powered by parchiOS
+        {!preset?.hideTopBanner && (
+          <div className="bg-[#201D18] text-neutral-200 px-3 sm:px-4 py-1.5 2xl:py-2 border-b border-white/10 flex items-center justify-between text-[11px] 2xl:text-xs font-medium z-30 shrink-0 gap-2">
+            <div className="flex items-center gap-2 min-w-0">
+              <span className="flex h-2 w-2 relative shrink-0">
+                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-rush opacity-75" />
+                <span className="relative inline-flex rounded-full h-2 w-2 bg-rush" />
+              </span>
+              <span className="text-white font-semibold tracking-tight truncate">{bannerTitle}</span>
+              <span className="text-neutral-400 hidden sm:inline shrink-0">• {bannerSubtitle}</span>
+              <span className="hidden lg:inline px-2 py-0.5 rounded bg-white/10 text-neutral-200 font-mono text-[10px] 2xl:text-[11px] shrink-0">
+                {bannerTag}
               </span>
             </div>
-          )}
-        </div>
+
+            {!preset?.hideBackToOverview ? (
+              <div className="flex items-center gap-2 sm:gap-3 shrink-0">
+                <Link
+                  href="/"
+                  className="inline-flex items-center gap-1.5 px-2.5 py-0.5 2xl:py-1 rounded-md bg-white/10 hover:bg-white/20 text-white text-[10px] 2xl:text-[11px] font-semibold transition-colors whitespace-nowrap"
+                >
+                  ← Back to parchiOS Overview
+                </Link>
+              </div>
+            ) : (
+              <div className="flex items-center gap-2 shrink-0">
+                <span className="px-2.5 py-0.5 rounded-md bg-white/10 text-neutral-200 text-[10px] font-semibold whitespace-nowrap">
+                  Powered by parchiOS
+                </span>
+              </div>
+            )}
+          </div>
+        )}
 
         {/* Apple Top Status Bar */}
         <TopStatusBar
@@ -907,6 +923,7 @@ export const PosDemoWorkspace: React.FC<PosDemoWorkspaceProps> = ({ preset = nul
             onRemoveItem={handleRemoveCartItem}
             onClearCart={handleClearCart}
             onCompleteOrder={handleCompleteOrder}
+            neutralTheme={isNeutralTheme}
           />
         </div>
       )}
@@ -916,7 +933,9 @@ export const PosDemoWorkspace: React.FC<PosDemoWorkspaceProps> = ({ preset = nul
         <div className="fixed bottom-4 left-4 right-4 z-40 lg:hidden">
           <button
             onClick={() => setIsMobileCartOpen(true)}
-            className="w-full bg-rush hover:bg-rush/90 text-white font-semibold py-3 px-4 rounded-xl shadow-xl flex items-center justify-between transition-all active:scale-[0.99]"
+            className={`w-full text-white font-semibold py-3 px-4 rounded-xl shadow-xl flex items-center justify-between transition-all active:scale-[0.99] ${
+              isNeutralTheme ? 'bg-apple-blue hover:bg-apple-blue-hover' : 'bg-rush hover:bg-rush/90'
+            }`}
           >
             <div className="flex items-center gap-2">
               <span className="w-6 h-6 rounded-full bg-white/20 flex items-center justify-center text-xs font-bold">
@@ -963,6 +982,7 @@ export const PosDemoWorkspace: React.FC<PosDemoWorkspaceProps> = ({ preset = nul
                 setIsMobileCartOpen(false);
               }}
               onCloseMobile={() => setIsMobileCartOpen(false)}
+              neutralTheme={isNeutralTheme}
             />
           </div>
         </div>

@@ -15,6 +15,10 @@ export interface DemoPreset {
   tokenPrefix: string;
   sandboxOnly: boolean;
   hideBackToOverview?: boolean;
+  hideTopBanner?: boolean;
+  themeKey?: string;
+  logoUrl?: string;
+  brandTitle?: string;
   bannerTitle: string;
   bannerSubtitle: string;
   bannerTag?: string;

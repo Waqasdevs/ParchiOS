@@ -11,6 +11,13 @@
     --apple-text: 21 19 15;
     --apple-gray: 120 112 100;
     --apple-border: 226 218 202;
+    --brand-ivory: 246 240 228;
+    --brand-ink: 21 19 15;
+    --brand-rush: 217 43 31;
+    --brand-primary: 217 43 31;
+    --brand-primary-hover: 190 34 24;
+    --brand-gold: 201 169 120;
+    --brand-indigo: 88 86 214;
     --ease-weighted: cubic-bezier(0.22, 1, 0.36, 1);
   }
 
@@ -20,6 +27,41 @@
     --apple-text: 246 240 228;
     --apple-gray: 168 160 148;
     --apple-border: 58 53 45;
+  }
+
+  /* Custom Neutral Palette Theme: #2D0D10, #723020, #AC5D3F, #DEBD9C, #BC8E5A */
+  [data-client-theme="haji-pizza"] {
+    --apple-bg: 248 242 234;
+    --apple-card: 255 253 250;
+    --apple-text: 45 13 16;
+    --apple-gray: 114 48 32;
+    --apple-border: 222 189 156;
+    --brand-ivory: 252 246 239;
+    --brand-ink: 45 13 16;
+    --brand-rush: 172 93 63;
+    --brand-primary: 114 48 32;
+    --brand-primary-hover: 90 36 23;
+    --brand-gold: 188 142 90;
+    --brand-indigo: 114 48 32;
+    background-color: #F8F2EA;
+    color: #2D0D10;
+  }
+
+  .dark [data-client-theme="haji-pizza"] {
+    --apple-bg: 32 10 12;
+    --apple-card: 45 13 16;
+    --apple-text: 250 242 232;
+    --apple-gray: 222 189 156;
+    --apple-border: 114 48 32;
+    --brand-ivory: 45 13 16;
+    --brand-ink: 222 189 156;
+    --brand-rush: 188 142 90;
+    --brand-primary: 172 93 63;
+    --brand-primary-hover: 145 74 47;
+    --brand-gold: 222 189 156;
+    --brand-indigo: 188 142 90;
+    background-color: #200A0C;
+    color: #FAF2E8;
   }
 
   * {

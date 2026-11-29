@@ -50,6 +50,7 @@ interface CartDrawerProps {
   onClearCart: () => void;
   onCompleteOrder: (paymentMethod: PaymentMethod, paymentStatus: PaymentStatus) => void;
   onCloseMobile?: () => void;
+  neutralTheme?: boolean;
 }
 
 export const CartDrawer: React.FC<CartDrawerProps> = ({
@@ -73,6 +74,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
   onClearCart,
   onCompleteOrder,
   onCloseMobile,
+  neutralTheme = false,
 }) => {
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>('cash');
   const [showDiscountInput, setShowDiscountInput] = useState(false);
@@ -437,19 +439,37 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
 
         {/* Payment Method Selector or Pay-Later Notices */}
         {orderType === 'dine_in' ? (
-          <div className="p-2 2xl:p-2.5 rounded-xl 2xl:rounded-2xl bg-amber-500/10 border border-amber-500/20 text-amber-800 dark:text-amber-300 flex items-center gap-2 text-[11px] 2xl:text-xs leading-snug">
-            <UtensilsCrossed className="w-3.5 h-3.5 2xl:w-4 2xl:h-4 text-amber-600 dark:text-amber-400 shrink-0" />
+          <div className={`p-2 2xl:p-2.5 rounded-xl 2xl:rounded-2xl flex items-center gap-2 text-[11px] 2xl:text-xs leading-snug ${
+            neutralTheme
+              ? 'bg-[#DEBD9C]/25 dark:bg-[#723020]/30 border border-[#BC8E5A]/40 text-[#2D0D10] dark:text-[#DEBD9C]'
+              : 'bg-amber-500/10 border border-amber-500/20 text-amber-800 dark:text-amber-300'
+          }`}>
+            <UtensilsCrossed className={`w-3.5 h-3.5 2xl:w-4 2xl:h-4 shrink-0 ${
+              neutralTheme ? 'text-[#723020] dark:text-[#DEBD9C]' : 'text-amber-600 dark:text-amber-400'
+            }`} />
             <span>Guests pay at counter after finishing meal. Table remains occupied until settled.</span>
           </div>
         ) : orderType === 'takeaway' ? (
-          <div className="p-2 2xl:p-2.5 rounded-xl 2xl:rounded-2xl bg-blue-500/10 border border-blue-500/20 text-blue-800 dark:text-blue-300 flex items-center gap-2 text-[11px] 2xl:text-xs leading-snug">
-            <ShoppingBag className="w-3.5 h-3.5 2xl:w-4 2xl:h-4 text-blue-600 dark:text-blue-400 shrink-0" />
+          <div className={`p-2 2xl:p-2.5 rounded-xl 2xl:rounded-2xl flex items-center gap-2 text-[11px] 2xl:text-xs leading-snug ${
+            neutralTheme
+              ? 'bg-[#DEBD9C]/25 dark:bg-[#723020]/30 border border-[#BC8E5A]/40 text-[#2D0D10] dark:text-[#DEBD9C]'
+              : 'bg-blue-500/10 border border-blue-500/20 text-blue-800 dark:text-blue-300'
+          }`}>
+            <ShoppingBag className={`w-3.5 h-3.5 2xl:w-4 2xl:h-4 shrink-0 ${
+              neutralTheme ? 'text-[#723020] dark:text-[#DEBD9C]' : 'text-blue-600 dark:text-blue-400'
+            }`} />
             <span>Kitchen packages food to-go. Customer pays at counter when collecting order.</span>
           </div>
         ) : (
           <div className="space-y-1.5 2xl:space-y-2">
-            <div className="p-1.5 2xl:p-2 rounded-xl bg-purple-500/10 border border-purple-500/20 text-purple-800 dark:text-purple-300 flex items-center gap-2 text-[11px] 2xl:text-xs">
-              <Bike className="w-3.5 h-3.5 2xl:w-4 2xl:h-4 text-purple-600 dark:text-purple-400 shrink-0" />
+            <div className={`p-1.5 2xl:p-2 rounded-xl flex items-center gap-2 text-[11px] 2xl:text-xs ${
+              neutralTheme
+                ? 'bg-[#DEBD9C]/25 dark:bg-[#723020]/30 border border-[#BC8E5A]/40 text-[#2D0D10] dark:text-[#DEBD9C]'
+                : 'bg-purple-500/10 border border-purple-500/20 text-purple-800 dark:text-purple-300'
+            }`}>
+              <Bike className={`w-3.5 h-3.5 2xl:w-4 2xl:h-4 shrink-0 ${
+                neutralTheme ? 'text-[#723020] dark:text-[#DEBD9C]' : 'text-purple-600 dark:text-purple-400'
+              }`} />
               <span>Doorstep delivery. Rider collects cash upon handover.</span>
             </div>
             <div className="grid grid-cols-2 gap-1.5 2xl:gap-2">
@@ -491,7 +511,9 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
           onClick={handleCheckout}
           disabled={cart.length === 0 || isSubmitting}
           className={`w-full apple-button py-2.5 2xl:py-3.5 rounded-xl 2xl:rounded-2xl text-white font-bold text-xs 2xl:text-sm shadow-apple-md transition-all active:scale-[0.98] disabled:opacity-50 disabled:bg-neutral-200 dark:disabled:bg-neutral-800 disabled:text-neutral-400 dark:disabled:text-neutral-500 disabled:shadow-none disabled:pointer-events-none flex items-center justify-center gap-2 ${
-            orderType === 'dine_in'
+            neutralTheme
+              ? 'bg-apple-blue hover:bg-apple-blue-hover'
+              : orderType === 'dine_in'
               ? 'bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-600 hover:to-amber-700'
               : orderType === 'takeaway'
               ? 'bg-gradient-to-r from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700'
