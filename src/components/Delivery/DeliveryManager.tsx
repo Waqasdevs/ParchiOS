@@ -38,15 +38,15 @@ export const DeliveryManager: React.FC<DeliveryManagerProps> = ({
   const deliveredToday = deliveryOrders.filter(o => o.status === 'delivered');
 
   return (
-    <div className="p-6 space-y-6">
+    <div className="p-3.5 sm:p-4 2xl:p-6 space-y-4 2xl:space-y-6">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 2xl:gap-4">
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-2xl bg-apple-indigo/15 text-apple-indigo flex items-center justify-center">
-            <Bike className="w-6 h-6 stroke-[2.2]" />
+          <div className="w-9 h-9 2xl:w-10 2xl:h-10 rounded-xl 2xl:rounded-2xl bg-apple-indigo/15 text-apple-indigo flex items-center justify-center shrink-0">
+            <Bike className="w-5 h-5 2xl:w-6 2xl:h-6 stroke-[2.2]" />
           </div>
           <div>
-            <h2 className="text-xl font-bold text-neutral-900 dark:text-neutral-100 tracking-tight">
+            <h2 className="text-lg 2xl:text-xl font-bold text-neutral-900 dark:text-neutral-100 tracking-tight">
               Home Delivery &amp; Rider Dispatch
             </h2>
             <p className="text-xs text-neutral-500 dark:text-neutral-400">
@@ -56,15 +56,15 @@ export const DeliveryManager: React.FC<DeliveryManagerProps> = ({
         </div>
 
         {/* Stats */}
-        <div className="flex items-center gap-2">
-          <div className="px-3.5 py-1.5 rounded-2xl bg-white dark:bg-neutral-800 border border-black/5 dark:border-white/5 shadow-apple-sm flex items-center gap-2">
+        <div className="flex items-center gap-2 shrink-0">
+          <div className="px-3 2xl:px-3.5 py-1.5 rounded-xl 2xl:rounded-2xl bg-white dark:bg-neutral-800 border border-black/5 dark:border-white/5 shadow-apple-sm flex items-center gap-2">
             <span className="w-2.5 h-2.5 rounded-full bg-apple-indigo animate-pulse"></span>
             <span className="text-xs font-semibold text-neutral-700 dark:text-neutral-300">
               {outOnRoad.length} In Transit
             </span>
           </div>
 
-          <div className="px-3.5 py-1.5 rounded-2xl bg-white dark:bg-neutral-800 border border-black/5 dark:border-white/5 shadow-apple-sm flex items-center gap-2">
+          <div className="px-3 2xl:px-3.5 py-1.5 rounded-xl 2xl:rounded-2xl bg-white dark:bg-neutral-800 border border-black/5 dark:border-white/5 shadow-apple-sm flex items-center gap-2">
             <span className="w-2.5 h-2.5 rounded-full bg-apple-green"></span>
             <span className="text-xs font-semibold text-neutral-700 dark:text-neutral-300">
               {deliveredToday.length} Delivered
@@ -74,9 +74,9 @@ export const DeliveryManager: React.FC<DeliveryManagerProps> = ({
       </div>
 
       {/* 2-Column Delivery Pipeline */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 2xl:gap-6">
         {/* Column 1: Ready for Dispatch */}
-        <div className="space-y-4">
+        <div className="space-y-3 2xl:space-y-4">
           <div className="flex items-center justify-between">
             <h3 className="font-bold text-sm text-neutral-900 dark:text-neutral-100 flex items-center gap-2">
               <Clock className="w-4 h-4 text-apple-orange" />
@@ -85,14 +85,14 @@ export const DeliveryManager: React.FC<DeliveryManagerProps> = ({
           </div>
 
           {pendingDispatch.length === 0 ? (
-            <div className="h-44 flex items-center justify-center text-xs text-neutral-400 bg-white/40 dark:bg-neutral-900/40 rounded-3xl border border-dashed border-neutral-200 dark:border-neutral-800">
+            <div className="h-40 2xl:h-44 flex items-center justify-center text-xs text-neutral-400 bg-white/40 dark:bg-neutral-900/40 rounded-2xl 2xl:rounded-3xl border border-dashed border-neutral-200 dark:border-neutral-800">
               No orders waiting for rider dispatch
             </div>
           ) : (
             pendingDispatch.map(order => (
               <div
                 key={order.id}
-                className="bg-white dark:bg-[#27231D] rounded-3xl p-5 border border-black/5 dark:border-white/5 shadow-apple-sm space-y-4"
+                className="bg-white dark:bg-[#27231D] rounded-2xl 2xl:rounded-3xl p-4 2xl:p-5 border border-black/5 dark:border-white/5 shadow-apple-sm space-y-3 2xl:space-y-4"
               >
                 <div className="flex items-start justify-between">
                   <div>
@@ -177,7 +177,7 @@ export const DeliveryManager: React.FC<DeliveryManagerProps> = ({
         </div>
 
         {/* Column 2: Out for Delivery (Live Transit) */}
-        <div className="space-y-4">
+        <div className="space-y-3 2xl:space-y-4">
           <div className="flex items-center justify-between">
             <h3 className="font-bold text-sm text-neutral-900 dark:text-neutral-100 flex items-center gap-2">
               <Bike className="w-4 h-4 text-apple-indigo" />
@@ -186,14 +186,14 @@ export const DeliveryManager: React.FC<DeliveryManagerProps> = ({
           </div>
 
           {outOnRoad.length === 0 ? (
-            <div className="h-44 flex items-center justify-center text-xs text-neutral-400 bg-white/40 dark:bg-neutral-900/40 rounded-3xl border border-dashed border-neutral-200 dark:border-neutral-800">
+            <div className="h-40 2xl:h-44 flex items-center justify-center text-xs text-neutral-400 bg-white/40 dark:bg-neutral-900/40 rounded-2xl 2xl:rounded-3xl border border-dashed border-neutral-200 dark:border-neutral-800">
               No riders currently on the road
             </div>
           ) : (
             outOnRoad.map(order => (
               <div
                 key={order.id}
-                className="bg-white dark:bg-[#27231D] rounded-3xl p-5 border border-apple-indigo/30 shadow-apple-md space-y-4 ring-1 ring-apple-indigo/20"
+                className="bg-white dark:bg-[#27231D] rounded-2xl 2xl:rounded-3xl p-4 2xl:p-5 border border-apple-indigo/30 shadow-apple-md space-y-3 2xl:space-y-4 ring-1 ring-apple-indigo/20"
               >
                 <div className="flex items-start justify-between">
                   <div>

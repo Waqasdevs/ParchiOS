@@ -188,13 +188,13 @@ export const QuickItemKeyer: React.FC<QuickItemKeyerProps> = ({
   }, [groupedCategories, codeSheetSearch]);
 
   return (
-    <div className="relative bg-white dark:bg-[#27231D] rounded-2xl p-3 border border-black/5 dark:border-white/5 shadow-apple-sm transition-all">
+    <div className="relative bg-white dark:bg-[#27231D] rounded-2xl p-2.5 2xl:p-3 border border-black/5 dark:border-white/5 shadow-apple-sm transition-all">
       {/* Top Main Fast Bar */}
-      <div className="flex flex-wrap sm:flex-nowrap items-center gap-2">
+      <div className="flex flex-wrap xl:flex-nowrap items-center gap-1.5 sm:gap-2">
         {/* Fast Input Field */}
-        <div className="relative flex-1 min-w-[140px] sm:min-w-[200px]">
-          <div className="absolute left-3 top-1/2 -translate-y-1/2 flex items-center gap-1 text-apple-blue font-mono font-bold text-sm pointer-events-none">
-            <Hash className="w-4 h-4" />
+        <div className="relative flex-1 min-w-[130px] sm:min-w-[170px]">
+          <div className="absolute left-3 top-1/2 -translate-y-1/2 flex items-center gap-1 text-apple-blue font-mono font-bold text-xs 2xl:text-sm pointer-events-none">
+            <Hash className="w-3.5 h-3.5 2xl:w-4 2xl:h-4" />
           </div>
 
           <input
@@ -209,7 +209,7 @@ export const QuickItemKeyer: React.FC<QuickItemKeyerProps> = ({
               }
             }}
             placeholder="Add by # (e.g. 1, 14)..."
-            className="w-full pl-8 pr-8 py-2.5 bg-neutral-100 dark:bg-neutral-800/80 rounded-xl font-mono text-sm font-semibold placeholder:text-neutral-400 dark:placeholder:text-neutral-500 text-neutral-900 dark:text-neutral-100 border border-transparent focus:border-apple-blue focus:bg-white dark:focus:bg-neutral-900 focus:outline-none focus:ring-2 focus:ring-apple-blue/20 transition-all"
+            className="w-full pl-8 pr-8 py-2 2xl:py-2.5 bg-neutral-100 dark:bg-neutral-800/80 rounded-xl font-mono text-xs 2xl:text-sm font-semibold placeholder:text-neutral-400 dark:placeholder:text-neutral-500 text-neutral-900 dark:text-neutral-100 border border-transparent focus:border-apple-blue focus:bg-white dark:focus:bg-neutral-900 focus:outline-none focus:ring-2 focus:ring-apple-blue/20 transition-all"
           />
 
           {inputValue && (
@@ -227,25 +227,25 @@ export const QuickItemKeyer: React.FC<QuickItemKeyerProps> = ({
         </div>
 
         {/* Quantity Controls */}
-        <div className="flex items-center bg-neutral-100 dark:bg-neutral-800/80 rounded-xl p-1 border border-black/5 dark:border-white/5 shrink-0">
+        <div className="flex items-center bg-neutral-100 dark:bg-neutral-800/80 rounded-xl p-0.5 2xl:p-1 border border-black/5 dark:border-white/5 shrink-0">
           <button
             type="button"
             onClick={() => setQuantity(q => Math.max(1, q - 1))}
-            className="w-7 h-7 rounded-lg flex items-center justify-center text-neutral-500 hover:text-neutral-900 dark:hover:text-neutral-100 hover:bg-white dark:hover:bg-neutral-700 transition-colors"
+            className="w-6 h-6 2xl:w-7 2xl:h-7 rounded-lg flex items-center justify-center text-neutral-500 hover:text-neutral-900 dark:hover:text-neutral-100 hover:bg-white dark:hover:bg-neutral-700 transition-colors"
             title="Decrease Quantity"
           >
-            <Minus className="w-3.5 h-3.5" />
+            <Minus className="w-3 2xl:w-3.5 h-3 2xl:h-3.5" />
           </button>
-          <span className="w-8 text-center font-mono font-bold text-xs text-neutral-900 dark:text-neutral-100">
+          <span className="w-7 2xl:w-8 text-center font-mono font-bold text-xs text-neutral-900 dark:text-neutral-100">
             {quantity}
           </span>
           <button
             type="button"
             onClick={() => setQuantity(q => q + 1)}
-            className="w-7 h-7 rounded-lg flex items-center justify-center text-neutral-500 hover:text-neutral-900 dark:hover:text-neutral-100 hover:bg-white dark:hover:bg-neutral-700 transition-colors"
+            className="w-6 h-6 2xl:w-7 2xl:h-7 rounded-lg flex items-center justify-center text-neutral-500 hover:text-neutral-900 dark:hover:text-neutral-100 hover:bg-white dark:hover:bg-neutral-700 transition-colors"
             title="Increase Quantity"
           >
-            <Plus className="w-3.5 h-3.5" />
+            <Plus className="w-3 2xl:w-3.5 h-3 2xl:h-3.5" />
           </button>
         </div>
 
@@ -253,12 +253,12 @@ export const QuickItemKeyer: React.FC<QuickItemKeyerProps> = ({
         <button
           type="button"
           onClick={handleExecuteAdd}
-          className="apple-button px-4 py-2.5 rounded-xl bg-apple-blue hover:bg-apple-blue-hover text-white text-xs font-bold shadow-apple-sm transition-all flex items-center gap-1.5 shrink-0 active:scale-[0.98]"
+          className="apple-button px-3 2xl:px-4 py-2 2xl:py-2.5 rounded-xl bg-apple-blue hover:bg-apple-blue-hover text-white text-xs font-bold shadow-apple-sm transition-all flex items-center gap-1.5 shrink-0 active:scale-[0.98]"
           title="Add item by number to order (Enter)"
         >
-          <Plus className="w-4 h-4 stroke-[2.5]" />
+          <Plus className="w-3.5 h-3.5 2xl:w-4 2xl:h-4 stroke-[2.5]" />
           <span>Add</span>
-          <kbd className="hidden md:inline-block ml-1 px-1.5 py-0.5 bg-white/20 rounded font-mono text-[10px] font-semibold">
+          <kbd className="hidden xl:inline-block ml-1 px-1.5 py-0.5 bg-white/20 rounded font-mono text-[10px] font-semibold">
             ↵
           </kbd>
         </button>
@@ -270,7 +270,7 @@ export const QuickItemKeyer: React.FC<QuickItemKeyerProps> = ({
             sound.playTap();
             setShowNumpad(!showNumpad);
           }}
-          className={`apple-button px-3 py-2.5 rounded-xl border text-xs font-semibold flex items-center gap-1.5 shrink-0 transition-all ${
+          className={`apple-button px-2.5 2xl:px-3 py-2 2xl:py-2.5 rounded-xl border text-xs font-semibold flex items-center gap-1.5 shrink-0 transition-all ${
             showNumpad
               ? 'bg-neutral-900 dark:bg-white text-white dark:text-neutral-900 border-transparent shadow-apple-sm'
               : 'border-neutral-200 dark:border-neutral-700 bg-white dark:bg-neutral-800 text-neutral-700 dark:text-neutral-200 hover:bg-neutral-100 dark:hover:bg-neutral-700'
@@ -288,7 +288,7 @@ export const QuickItemKeyer: React.FC<QuickItemKeyerProps> = ({
             sound.playTap();
             setShowCodeSheet(true);
           }}
-          className="apple-button px-3 py-2.5 rounded-xl border border-neutral-200 dark:border-neutral-700 bg-white dark:bg-neutral-800 text-neutral-700 dark:text-neutral-200 hover:bg-neutral-100 dark:hover:bg-neutral-700 text-xs font-semibold flex items-center gap-1.5 shrink-0 transition-all"
+          className="apple-button px-2.5 2xl:px-3 py-2 2xl:py-2.5 rounded-xl border border-neutral-200 dark:border-neutral-700 bg-white dark:bg-neutral-800 text-neutral-700 dark:text-neutral-200 hover:bg-neutral-100 dark:hover:bg-neutral-700 text-xs font-semibold flex items-center gap-1.5 shrink-0 transition-all"
           title="Open Printable 1-Page Menu Code Sheet"
         >
           <FileText className="w-3.5 h-3.5" />

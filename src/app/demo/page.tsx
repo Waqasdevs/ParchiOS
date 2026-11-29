@@ -636,7 +636,7 @@ export default function Home() {
   };
 
   return (
-    <div className="flex h-screen w-screen overflow-hidden bg-neutral-100 dark:bg-[#15130F] text-neutral-900 dark:text-neutral-100 font-sans">
+    <div className="flex h-[100dvh] w-full overflow-hidden bg-neutral-100 dark:bg-[#15130F] text-neutral-900 dark:text-neutral-100 font-sans">
       {/* 1. Apple macOS / iPadOS Frosted Sidebar - Desktop */}
       <div className="hidden lg:flex shrink-0">
         <AppleSidebar
@@ -688,25 +688,25 @@ export default function Home() {
       )}
 
       {/* 2. Main Central Work Area */}
-      <main className="flex-1 min-w-0 flex flex-col h-screen overflow-hidden">
+      <main className="flex-1 min-w-0 flex flex-col h-[100dvh] overflow-hidden">
         {/* parchiOS Interactive Demo Top Banner */}
-        <div className="bg-[#201D18] text-neutral-200 px-4 py-2 border-b border-white/10 flex items-center justify-between text-xs font-medium z-30 shrink-0">
-          <div className="flex items-center gap-2">
-            <span className="flex h-2 w-2 relative">
+        <div className="bg-[#201D18] text-neutral-200 px-3 sm:px-4 py-1.5 2xl:py-2 border-b border-white/10 flex items-center justify-between text-[11px] 2xl:text-xs font-medium z-30 shrink-0 gap-2">
+          <div className="flex items-center gap-2 min-w-0">
+            <span className="flex h-2 w-2 relative shrink-0">
               <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-rush opacity-75" />
               <span className="relative inline-flex rounded-full h-2 w-2 bg-rush" />
             </span>
-            <span className="text-white font-semibold tracking-tight">parchiOS Live Demo Sandbox</span>
-            <span className="text-neutral-400 hidden sm:inline">• Local Browser DB</span>
-            <span className="hidden md:inline px-2 py-0.5 rounded bg-white/10 text-neutral-200 font-mono text-[11px]">
+            <span className="text-white font-semibold tracking-tight truncate">parchiOS Live Demo Sandbox</span>
+            <span className="text-neutral-400 hidden sm:inline shrink-0">• Local Browser DB</span>
+            <span className="hidden lg:inline px-2 py-0.5 rounded bg-white/10 text-neutral-200 font-mono text-[10px] 2xl:text-[11px] shrink-0">
               Item Numbers [#1]–[#135] Enabled
             </span>
           </div>
 
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2 sm:gap-3 shrink-0">
             <Link
               href="/"
-              className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-white/10 hover:bg-white/20 text-white text-[11px] font-semibold transition-colors"
+              className="inline-flex items-center gap-1.5 px-2.5 py-0.5 2xl:py-1 rounded-md bg-white/10 hover:bg-white/20 text-white text-[10px] 2xl:text-[11px] font-semibold transition-colors whitespace-nowrap"
             >
               ← Back to parchiOS Overview
             </Link>
@@ -731,7 +731,7 @@ export default function Home() {
         {/* Tab Content Router */}
         <div className="flex-1 overflow-y-auto min-w-0">
           {currentTab === 'pos' && (
-            <div className="p-4 sm:p-6 space-y-4 min-w-0 max-w-full">
+            <div className="p-3 sm:p-4 2xl:p-6 space-y-3 2xl:space-y-4 min-w-0 max-w-full">
               {/* Fast Item Number & Numpad Keyer */}
               <QuickItemKeyer
                 menuItems={enrichedMenuItems}

@@ -67,15 +67,15 @@ export const StockManager: React.FC<StockManagerProps> = ({
   };
 
   return (
-    <div className="p-6 space-y-6">
+    <div className="p-3.5 sm:p-4 2xl:p-6 space-y-4 2xl:space-y-6">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 2xl:gap-4">
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-2xl bg-apple-red/15 text-apple-red flex items-center justify-center">
-            <Package className="w-6 h-6 stroke-[2.2]" />
+          <div className="w-9 h-9 2xl:w-10 2xl:h-10 rounded-xl 2xl:rounded-2xl bg-apple-red/15 text-apple-red flex items-center justify-center shrink-0">
+            <Package className="w-5 h-5 2xl:w-6 2xl:h-6 stroke-[2.2]" />
           </div>
           <div>
-            <h2 className="text-xl font-bold text-neutral-900 dark:text-neutral-100 tracking-tight">
+            <h2 className="text-lg 2xl:text-xl font-bold text-neutral-900 dark:text-neutral-100 tracking-tight">
               Inventory &amp; Stock Control
             </h2>
             <p className="text-xs text-neutral-500 dark:text-neutral-400">
@@ -84,13 +84,13 @@ export const StockManager: React.FC<StockManagerProps> = ({
           </div>
         </div>
 
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2 2xl:gap-3 shrink-0">
           <button
             onClick={() => {
               sound.playTap();
               setShowNewItemModal(true);
             }}
-            className="apple-button px-4 py-2 bg-neutral-900 dark:bg-white text-white dark:text-neutral-900 font-bold text-xs rounded-2xl shadow-apple-sm transition-all"
+            className="apple-button px-3.5 2xl:px-4 py-1.5 2xl:py-2 bg-neutral-900 dark:bg-white text-white dark:text-neutral-900 font-bold text-xs rounded-xl 2xl:rounded-2xl shadow-apple-sm transition-all"
           >
             <Plus className="w-3.5 h-3.5 mr-1.5" />
             Add Stock Item
@@ -99,26 +99,26 @@ export const StockManager: React.FC<StockManagerProps> = ({
       </div>
 
       {/* Overview Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <div className="bg-white dark:bg-[#27231D] rounded-3xl p-5 border border-black/5 dark:border-white/5 shadow-apple-sm">
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 2xl:gap-4">
+        <div className="bg-white dark:bg-[#27231D] rounded-2xl 2xl:rounded-3xl p-4 2xl:p-5 border border-black/5 dark:border-white/5 shadow-apple-sm">
           <span className="text-xs font-semibold text-neutral-400 uppercase tracking-wider">Total Stock Value</span>
-          <div className="text-2xl font-black text-neutral-900 dark:text-neutral-100 mt-1">
+          <div className="text-xl 2xl:text-2xl font-black text-neutral-900 dark:text-neutral-100 mt-1">
             {currency} {totalValuation.toLocaleString()}
           </div>
           <p className="text-[11px] text-neutral-500 mt-1">{stockItems.length} active tracked items</p>
         </div>
 
-        <div className="bg-white dark:bg-[#27231D] rounded-3xl p-5 border border-black/5 dark:border-white/5 shadow-apple-sm">
+        <div className="bg-white dark:bg-[#27231D] rounded-2xl 2xl:rounded-3xl p-4 2xl:p-5 border border-black/5 dark:border-white/5 shadow-apple-sm">
           <span className="text-xs font-semibold text-neutral-400 uppercase tracking-wider">Low Stock Warnings</span>
-          <div className="text-2xl font-black text-apple-red mt-1">
+          <div className="text-xl 2xl:text-2xl font-black text-apple-red mt-1">
             {lowStockItems.length} Items
           </div>
           <p className="text-[11px] text-neutral-500 mt-1">Below minimum reorder threshold</p>
         </div>
 
-        <div className="bg-white dark:bg-[#27231D] rounded-3xl p-5 border border-black/5 dark:border-white/5 shadow-apple-sm">
+        <div className="bg-white dark:bg-[#27231D] rounded-2xl 2xl:rounded-3xl p-4 2xl:p-5 border border-black/5 dark:border-white/5 shadow-apple-sm">
           <span className="text-xs font-semibold text-neutral-400 uppercase tracking-wider">Order Auto-Deduction</span>
-          <div className="text-2xl font-black text-apple-green mt-1">
+          <div className="text-xl 2xl:text-2xl font-black text-apple-green mt-1">
             Active
           </div>
           <p className="text-[11px] text-neutral-500 mt-1">Deducts ingredients on POS checkout</p>
@@ -126,7 +126,7 @@ export const StockManager: React.FC<StockManagerProps> = ({
       </div>
 
       {/* Stock Items Table */}
-      <div className="bg-white dark:bg-[#27231D] rounded-3xl border border-black/5 dark:border-white/5 shadow-apple-sm overflow-hidden">
+      <div className="bg-white dark:bg-[#27231D] rounded-2xl 2xl:rounded-3xl border border-black/5 dark:border-white/5 shadow-apple-sm overflow-hidden">
         <div className="p-4 border-b border-black/5 dark:border-white/5 flex items-center justify-between">
           <h3 className="font-bold text-sm text-neutral-900 dark:text-neutral-100">Stock Inventory List</h3>
         </div>

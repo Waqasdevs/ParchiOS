@@ -83,15 +83,15 @@ export const EmployeeManager: React.FC<EmployeeManagerProps> = ({
   };
 
   return (
-    <div className="p-6 space-y-6 max-w-7xl mx-auto">
+    <div className="p-3.5 sm:p-4 2xl:p-6 space-y-4 2xl:space-y-6 max-w-7xl mx-auto">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 2xl:gap-4">
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-2xl bg-apple-blue/15 text-apple-blue flex items-center justify-center shrink-0">
-            <Users className="w-6 h-6 stroke-[2.2]" />
+          <div className="w-9 h-9 2xl:w-10 2xl:h-10 rounded-xl 2xl:rounded-2xl bg-apple-blue/15 text-apple-blue flex items-center justify-center shrink-0">
+            <Users className="w-5 h-5 2xl:w-6 2xl:h-6 stroke-[2.2]" />
           </div>
           <div>
-            <h2 className="text-xl font-bold text-neutral-900 dark:text-neutral-100 tracking-tight">
+            <h2 className="text-lg 2xl:text-xl font-bold text-neutral-900 dark:text-neutral-100 tracking-tight">
               Partner Brothers &amp; Cash Register Management
             </h2>
             <p className="text-xs text-neutral-500 dark:text-neutral-400">
@@ -102,10 +102,10 @@ export const EmployeeManager: React.FC<EmployeeManagerProps> = ({
       </div>
 
       {/* Cash Drawer & Shift Reconciliation Card */}
-      <div className="bg-gradient-to-br from-white to-neutral-50 dark:from-[#27231D] dark:to-neutral-900 rounded-3xl p-6 border border-black/5 dark:border-white/10 shadow-apple-sm space-y-5">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-black/5 dark:border-white/5 pb-4">
+      <div className="bg-gradient-to-br from-white to-neutral-50 dark:from-[#27231D] dark:to-neutral-900 rounded-2xl 2xl:rounded-3xl p-4 2xl:p-6 border border-black/5 dark:border-white/10 shadow-apple-sm space-y-4 2xl:space-y-5">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-black/5 dark:border-white/5 pb-3 2xl:pb-4">
           <div className="flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-2xl bg-apple-green/15 text-apple-green flex items-center justify-center shrink-0">
+            <div className="w-9 h-9 rounded-xl 2xl:rounded-2xl bg-apple-green/15 text-apple-green flex items-center justify-center shrink-0">
               <Clock className="w-4 h-4" />
             </div>
             <div>
@@ -125,14 +125,14 @@ export const EmployeeManager: React.FC<EmployeeManagerProps> = ({
               setActualCashInput(expectedCashDrawer);
               setShowClockOutModal(true);
             }}
-            className="apple-button px-4 py-2 rounded-xl bg-apple-orange/15 hover:bg-apple-orange/25 text-apple-orange font-bold text-xs transition-all self-start sm:self-auto"
+            className="apple-button px-3.5 2xl:px-4 py-1.5 2xl:py-2 rounded-xl bg-apple-orange/15 hover:bg-apple-orange/25 text-apple-orange font-bold text-xs transition-all self-start sm:self-auto"
           >
             End Shift &amp; Reconcile Cash Drawer
           </button>
         </div>
 
         {/* Financial Drawer Metrics */}
-        <div className="grid grid-cols-1 sm:grid-cols-4 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 2xl:gap-4">
           {/* 1. Opening Cash Float (Editable) */}
           <div className="p-4 bg-white dark:bg-neutral-800 rounded-2xl border border-black/5 dark:border-white/5 flex flex-col justify-between">
             <div className="flex items-center justify-between">

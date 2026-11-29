@@ -162,15 +162,15 @@ export const RestaurantSettingsModal: React.FC<RestaurantSettingsModalProps> = (
   };
 
   return (
-    <div className="p-6 max-w-4xl space-y-6">
+    <div className="p-3.5 sm:p-4 2xl:p-6 max-w-4xl space-y-4 2xl:space-y-6">
       {/* Header */}
-      <div className="flex items-center justify-between">
+      <div className="flex items-center justify-between gap-3">
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-2xl bg-apple-blue/15 text-apple-blue flex items-center justify-center">
-            <Settings className="w-6 h-6 stroke-[2.2]" />
+          <div className="w-9 h-9 2xl:w-10 2xl:h-10 rounded-xl 2xl:rounded-2xl bg-apple-blue/15 text-apple-blue flex items-center justify-center shrink-0">
+            <Settings className="w-5 h-5 2xl:w-6 2xl:h-6 stroke-[2.2]" />
           </div>
           <div>
-            <h2 className="text-xl font-bold text-neutral-900 dark:text-neutral-100 tracking-tight">
+            <h2 className="text-lg 2xl:text-xl font-bold text-neutral-900 dark:text-neutral-100 tracking-tight">
               Restaurant Configuration
             </h2>
             <p className="text-xs text-neutral-500 dark:text-neutral-400">
@@ -180,16 +180,16 @@ export const RestaurantSettingsModal: React.FC<RestaurantSettingsModalProps> = (
         </div>
 
         {isSaved && (
-          <span className="text-xs font-bold px-3 py-1.5 rounded-full bg-apple-green/15 text-apple-green flex items-center gap-1.5">
+          <span className="text-xs font-bold px-3 py-1.5 rounded-full bg-apple-green/15 text-apple-green flex items-center gap-1.5 shrink-0">
             <CheckCircle2 className="w-4 h-4" />
             Saved &amp; Updated
           </span>
         )}
       </div>
 
-      <form onSubmit={handleSubmit} className="space-y-6">
+      <form onSubmit={handleSubmit} className="space-y-4 2xl:space-y-6">
         {/* Section 1: Store Branding */}
-        <div className="bg-white dark:bg-[#27231D] rounded-3xl p-6 border border-black/5 dark:border-white/5 shadow-apple-sm space-y-4">
+        <div className="bg-white dark:bg-[#27231D] rounded-2xl 2xl:rounded-3xl p-4 2xl:p-6 border border-black/5 dark:border-white/5 shadow-apple-sm space-y-3.5 2xl:space-y-4">
           <h3 className="font-bold text-sm text-neutral-900 dark:text-neutral-100 flex items-center gap-2">
             <Store className="w-4 h-4 text-apple-orange" />
             <span>Store Identity &amp; Contact</span>
@@ -239,7 +239,7 @@ export const RestaurantSettingsModal: React.FC<RestaurantSettingsModalProps> = (
         </div>
 
         {/* Section 2: Currency & Charges */}
-        <div className="bg-white dark:bg-[#27231D] rounded-3xl p-6 border border-black/5 dark:border-white/5 shadow-apple-sm space-y-4">
+        <div className="bg-white dark:bg-[#27231D] rounded-2xl 2xl:rounded-3xl p-4 2xl:p-6 border border-black/5 dark:border-white/5 shadow-apple-sm space-y-3.5 2xl:space-y-4">
           <h3 className="font-bold text-sm text-neutral-900 dark:text-neutral-100 flex items-center gap-2">
             <span>Billing, Taxes &amp; Delivery Tariffs</span>
           </h3>
@@ -283,7 +283,7 @@ export const RestaurantSettingsModal: React.FC<RestaurantSettingsModalProps> = (
         </div>
 
         {/* Section 3: Supabase Cloud Database & Realtime Sync */}
-        <div className="bg-white dark:bg-[#27231D] rounded-3xl p-6 border border-black/5 dark:border-white/5 shadow-apple-sm space-y-4">
+        <div className="bg-white dark:bg-[#27231D] rounded-2xl 2xl:rounded-3xl p-4 2xl:p-6 border border-black/5 dark:border-white/5 shadow-apple-sm space-y-3.5 2xl:space-y-4">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
               <div className="flex items-center gap-2">
@@ -493,7 +493,7 @@ export const RestaurantSettingsModal: React.FC<RestaurantSettingsModalProps> = (
         </div>
 
         {/* Section 4: Receipt Footer & Toggles */}
-        <div className="bg-white dark:bg-[#27231D] rounded-3xl p-6 border border-black/5 dark:border-white/5 shadow-apple-sm space-y-4">
+        <div className="bg-white dark:bg-[#27231D] rounded-2xl 2xl:rounded-3xl p-4 2xl:p-6 border border-black/5 dark:border-white/5 shadow-apple-sm space-y-3.5 2xl:space-y-4">
           <h3 className="font-bold text-sm text-neutral-900 dark:text-neutral-100 flex items-center gap-2">
             <Printer className="w-4 h-4 text-apple-indigo" />
             <span>Receipt Notes &amp; Audio Feedback</span>

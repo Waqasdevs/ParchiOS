@@ -265,15 +265,15 @@ export const LiveOrdersList: React.FC<LiveOrdersListProps> = ({
   };
 
   return (
-    <div className="p-6 space-y-6">
+    <div className="p-3.5 sm:p-4 2xl:p-6 space-y-4 2xl:space-y-6">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 2xl:gap-4">
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-2xl bg-apple-blue/15 text-apple-blue flex items-center justify-center">
-            <Receipt className="w-6 h-6 stroke-[2.2]" />
+          <div className="w-9 h-9 2xl:w-10 2xl:h-10 rounded-xl 2xl:rounded-2xl bg-apple-blue/15 text-apple-blue flex items-center justify-center shrink-0">
+            <Receipt className="w-5 h-5 2xl:w-6 2xl:h-6 stroke-[2.2]" />
           </div>
           <div>
-            <h2 className="text-xl font-bold text-neutral-900 dark:text-neutral-100 tracking-tight">
+            <h2 className="text-lg 2xl:text-xl font-bold text-neutral-900 dark:text-neutral-100 tracking-tight">
               Live Order Operations
             </h2>
             <p className="text-xs text-neutral-500 dark:text-neutral-400">
@@ -282,15 +282,15 @@ export const LiveOrdersList: React.FC<LiveOrdersListProps> = ({
           </div>
         </div>
 
-        <div className="flex items-center gap-2">
-          <span className="text-xs font-bold px-3 py-1.5 rounded-full bg-apple-blue/10 text-apple-blue">
+        <div className="flex items-center gap-2 shrink-0">
+          <span className="text-xs font-bold px-3 py-1 2xl:py-1.5 rounded-full bg-apple-blue/10 text-apple-blue">
             {filteredOrders.length} Orders Listed
           </span>
         </div>
       </div>
 
       {/* Filter Tabs */}
-      <div className="flex items-center gap-2 overflow-x-auto pb-1">
+      <div className="flex items-center gap-1.5 sm:gap-2 flex-wrap pb-1">
         {filterTabs.map(tab => (
           <button
             key={tab.id}
@@ -298,7 +298,7 @@ export const LiveOrdersList: React.FC<LiveOrdersListProps> = ({
               sound.playTap();
               setFilterTab(tab.id);
             }}
-            className={`apple-button px-4 py-2 rounded-2xl text-xs font-semibold whitespace-nowrap transition-all ${
+            className={`apple-button shrink-0 px-3 py-1.5 2xl:px-4 2xl:py-2 rounded-xl 2xl:rounded-2xl text-xs font-semibold whitespace-nowrap transition-all ${
               filterTab === tab.id
                 ? 'bg-apple-blue text-white shadow-apple-sm'
                 : 'bg-white/80 dark:bg-neutral-800/80 text-neutral-600 dark:text-neutral-300 border border-black/5 dark:border-white/5 hover:bg-white'
@@ -311,12 +311,12 @@ export const LiveOrdersList: React.FC<LiveOrdersListProps> = ({
 
       {/* Orders Grid */}
       {filteredOrders.length === 0 ? (
-        <div className="h-64 flex flex-col items-center justify-center text-center p-8 border-2 border-dashed border-neutral-200 dark:border-neutral-800 rounded-3xl">
+        <div className="h-56 2xl:h-64 flex flex-col items-center justify-center text-center p-6 2xl:p-8 border-2 border-dashed border-neutral-200 dark:border-neutral-800 rounded-2xl 2xl:rounded-3xl">
           <p className="text-sm font-semibold text-neutral-500">No active orders in this view</p>
           <p className="text-xs text-neutral-400 mt-1">Place new orders from the POS Terminal tab</p>
         </div>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-1 lg:grid-cols-2 2xl:grid-cols-3 gap-5">
+        <div className="grid grid-cols-1 md:grid-cols-1 lg:grid-cols-2 2xl:grid-cols-3 gap-3.5 2xl:gap-5">
           {filteredOrders.map(order => {
             const elapsedMins = getElapsedMinutes(order.createdAt);
             const isCompleted = order.status === 'delivered' || order.status === 'cancelled';

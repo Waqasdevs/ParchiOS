@@ -131,9 +131,9 @@ export const TopStatusBar: React.FC<TopStatusBarProps> = ({
   };
 
   return (
-    <header className="h-14 sm:h-16 w-full flex items-center justify-between px-3 sm:px-4 lg:px-6 border-b border-black/5 dark:border-white/10 bg-white/70 dark:bg-[#201D18]/70 backdrop-blur-2xl z-20 select-none min-w-0">
+    <header className="h-12 sm:h-14 2xl:h-16 w-full flex items-center justify-between px-3 sm:px-4 2xl:px-6 border-b border-black/5 dark:border-white/10 bg-white/70 dark:bg-[#201D18]/70 backdrop-blur-2xl z-20 select-none min-w-0 gap-2">
       {/* Left: Mobile Hamburger & Search */}
-      <div className="flex items-center gap-2 sm:gap-3 flex-1 max-w-xs sm:max-w-sm lg:max-w-md min-w-0">
+      <div className="flex items-center gap-2 sm:gap-2.5 flex-1 max-w-xs sm:max-w-[240px] lg:max-w-[260px] xl:max-w-xs 2xl:max-w-md min-w-0">
         {onToggleMobileSidebar && (
           <button
             onClick={() => {
@@ -148,19 +148,19 @@ export const TopStatusBar: React.FC<TopStatusBarProps> = ({
         )}
 
         <div className="relative w-full min-w-0">
-          <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-neutral-400 dark:text-neutral-500" />
+          <Search className="w-3.5 h-3.5 2xl:w-4 2xl:h-4 absolute left-3 top-1/2 -translate-y-1/2 text-neutral-400 dark:text-neutral-500" />
           <input
             type="text"
             value={searchQuery}
             onChange={(e) => onSearchChange(e.target.value)}
             placeholder="Search items (⌘K)..."
-            className="w-full pl-8 sm:pl-9 pr-3 py-1.5 sm:py-2 bg-neutral-200/50 dark:bg-neutral-800/50 rounded-xl text-xs sm:text-sm placeholder:text-neutral-400 dark:placeholder:text-neutral-500 text-neutral-900 dark:text-neutral-100 focus:outline-none focus:ring-2 focus:ring-apple-blue/50 transition-all truncate"
+            className="w-full pl-8 2xl:pl-9 pr-3 py-1.5 2xl:py-2 bg-neutral-200/50 dark:bg-neutral-800/50 rounded-xl text-xs 2xl:text-sm placeholder:text-neutral-400 dark:placeholder:text-neutral-500 text-neutral-900 dark:text-neutral-100 focus:outline-none focus:ring-2 focus:ring-apple-blue/50 transition-all truncate"
           />
         </div>
       </div>
 
       {/* Center Apple-Style Sync Capsule (hidden on mobile, visible on desktop) */}
-      <div className="hidden md:flex items-center gap-2 shrink-0 px-2">
+      <div className="hidden md:flex items-center gap-1.5 xl:gap-2 shrink-0">
         <div 
           onClick={() => {
             if (!syncStatus.hasCloudConfig && onOpenSettings) {
@@ -170,7 +170,7 @@ export const TopStatusBar: React.FC<TopStatusBarProps> = ({
               handleManualSync();
             }
           }}
-          className={`flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-semibold shadow-sm transition-all cursor-pointer border ${
+          className={`flex items-center gap-1.5 2xl:gap-2 px-2.5 2xl:px-3 py-1 2xl:py-1.5 rounded-full text-[11px] 2xl:text-xs font-semibold shadow-sm transition-all cursor-pointer border ${
             !syncStatus.isOnline
               ? 'bg-red-50 text-red-700 border-red-200 dark:bg-red-950/40 dark:text-red-400 dark:border-red-900/50'
               : !syncStatus.hasCloudConfig
@@ -221,25 +221,25 @@ export const TopStatusBar: React.FC<TopStatusBarProps> = ({
         </div>
 
         {/* Live Local Digital Clock */}
-        <div className="hidden lg:flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-black/[0.03] dark:bg-white/[0.05] text-xs font-medium text-neutral-600 dark:text-neutral-400">
-          <Clock className="w-3.5 h-3.5 text-neutral-400" />
+        <div className="hidden xl:flex items-center gap-1.5 px-2.5 2xl:px-3 py-1 2xl:py-1.5 rounded-full bg-black/[0.03] dark:bg-white/[0.05] text-[11px] 2xl:text-xs font-medium text-neutral-600 dark:text-neutral-400">
+          <Clock className="w-3 h-3 2xl:w-3.5 2xl:h-3.5 text-neutral-400" />
           <span>{currentTime}</span>
         </div>
       </div>
 
       {/* Right Controls */}
-      <div className="flex items-center gap-1.5 sm:gap-2">
+      <div className="flex items-center gap-1 sm:gap-1.5 2xl:gap-2 shrink-0">
         {/* Install Desktop App Button (Desktop only) */}
         <button
           onClick={() => {
             if (soundEnabled) sound.playTap();
             onOpenInstall();
           }}
-          className="hidden sm:flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 sm:py-2 bg-neutral-100 hover:bg-neutral-200 dark:bg-neutral-800 dark:hover:bg-neutral-700 text-neutral-800 dark:text-neutral-200 rounded-xl text-xs font-bold border border-black/5 dark:border-white/5 transition-all shadow-apple-sm"
+          className="hidden sm:flex items-center gap-1.5 px-2.5 2xl:px-3 py-1.5 2xl:py-2 bg-neutral-100 hover:bg-neutral-200 dark:bg-neutral-800 dark:hover:bg-neutral-700 text-neutral-800 dark:text-neutral-200 rounded-xl text-[11px] 2xl:text-xs font-bold border border-black/5 dark:border-white/5 transition-all shadow-apple-sm whitespace-nowrap"
           title="Download & Install POS on this Laptop"
         >
           <Download className="w-3.5 h-3.5 text-apple-blue" />
-          <span className="hidden md:inline">Install App</span>
+          <span className="hidden xl:inline">Install App</span>
         </button>
 
         {/* New Order Button */}
@@ -248,9 +248,9 @@ export const TopStatusBar: React.FC<TopStatusBarProps> = ({
             if (soundEnabled) sound.playTap();
             onNewOrder();
           }}
-          className="flex items-center gap-1 sm:gap-2 px-2.5 sm:px-3.5 py-1.5 sm:py-2 bg-apple-blue hover:bg-apple-blue-hover text-white rounded-xl text-xs font-semibold shadow-apple-sm transition-all active:scale-[0.97]"
+          className="flex items-center gap-1 sm:gap-1.5 2xl:gap-2 px-2.5 2xl:px-3.5 py-1.5 2xl:py-2 bg-apple-blue hover:bg-apple-blue-hover text-white rounded-xl text-[11px] 2xl:text-xs font-semibold shadow-apple-sm transition-all active:scale-[0.97] whitespace-nowrap"
         >
-          <PlusCircle className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+          <PlusCircle className="w-3.5 h-3.5 2xl:w-4 2xl:h-4" />
           <span className="hidden sm:inline">New Order</span>
         </button>
 

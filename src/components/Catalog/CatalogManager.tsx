@@ -265,15 +265,15 @@ export const CatalogManager: React.FC<CatalogManagerProps> = ({
   };
 
   return (
-    <div className="p-6 space-y-6">
+    <div className="p-3.5 sm:p-4 2xl:p-6 space-y-4 2xl:space-y-6">
       {/* Top Banner & Action Header */}
-      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 2xl:gap-4">
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-2xl bg-apple-blue/15 text-apple-blue flex items-center justify-center">
+          <div className="w-9 h-9 2xl:w-10 2xl:h-10 rounded-xl 2xl:rounded-2xl bg-apple-blue/15 text-apple-blue flex items-center justify-center shrink-0">
             <BookOpen className="w-5 h-5 stroke-[2.2]" />
           </div>
           <div>
-            <h2 className="text-xl font-bold text-neutral-900 dark:text-neutral-100 tracking-tight">
+            <h2 className="text-lg 2xl:text-xl font-bold text-neutral-900 dark:text-neutral-100 tracking-tight">
               Menu &amp; Catalog Management
             </h2>
             <p className="text-xs text-neutral-500 dark:text-neutral-400 mt-0.5">
@@ -283,10 +283,10 @@ export const CatalogManager: React.FC<CatalogManagerProps> = ({
         </div>
 
         {/* Action Triggers */}
-        <div className="flex items-center gap-2.5">
+        <div className="flex items-center gap-2 2xl:gap-2.5 shrink-0">
           <button
             onClick={handleOpenAddCategory}
-            className="apple-button px-3.5 py-2 rounded-xl border border-neutral-300 dark:border-neutral-700 hover:bg-neutral-100 dark:hover:bg-neutral-800 text-xs font-semibold transition-all"
+            className="apple-button px-3 2xl:px-3.5 py-1.5 2xl:py-2 rounded-xl border border-neutral-300 dark:border-neutral-700 hover:bg-neutral-100 dark:hover:bg-neutral-800 text-xs font-semibold transition-all"
           >
             <Plus className="w-3.5 h-3.5 mr-1 text-apple-blue" />
             <span>New Category</span>
@@ -294,7 +294,7 @@ export const CatalogManager: React.FC<CatalogManagerProps> = ({
 
           <button
             onClick={handleOpenAddItem}
-            className="apple-button px-4 py-2 rounded-xl bg-apple-blue hover:bg-apple-blue-hover text-white text-xs font-bold shadow-apple-sm transition-all"
+            className="apple-button px-3.5 2xl:px-4 py-1.5 2xl:py-2 rounded-xl bg-apple-blue hover:bg-apple-blue-hover text-white text-xs font-bold shadow-apple-sm transition-all"
           >
             <Plus className="w-4 h-4 mr-1.5" />
             <span>Add Food Item</span>
@@ -303,39 +303,39 @@ export const CatalogManager: React.FC<CatalogManagerProps> = ({
       </div>
 
       {/* Overview Stat Badges */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <div className="p-4 bg-white dark:bg-[#27231D] rounded-3xl border border-black/5 dark:border-white/5 shadow-apple-sm flex items-center justify-between">
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 2xl:gap-4">
+        <div className="p-3.5 2xl:p-4 bg-white dark:bg-[#27231D] rounded-2xl 2xl:rounded-3xl border border-black/5 dark:border-white/5 shadow-apple-sm flex items-center justify-between">
           <div>
             <span className="text-[11px] font-bold text-neutral-400 uppercase tracking-wider">
               Total Menu Items
             </span>
-            <div className="text-2xl font-black text-neutral-900 dark:text-neutral-100 mt-1">
+            <div className="text-xl 2xl:text-2xl font-black text-neutral-900 dark:text-neutral-100 mt-0.5 2xl:mt-1">
               {menuItems.length}
             </div>
           </div>
-          <span className="px-2.5 py-1 rounded-full text-xs font-bold bg-neutral-100 dark:bg-neutral-800 text-neutral-600 dark:text-neutral-300">
+          <span className="px-2.5 py-1 rounded-full text-[11px] 2xl:text-xs font-bold bg-neutral-100 dark:bg-neutral-800 text-neutral-600 dark:text-neutral-300">
             {categories.length} Categories
           </span>
         </div>
 
-        <div className="p-4 bg-white dark:bg-[#27231D] rounded-3xl border border-black/5 dark:border-white/5 shadow-apple-sm flex items-center justify-between">
+        <div className="p-3.5 2xl:p-4 bg-white dark:bg-[#27231D] rounded-2xl 2xl:rounded-3xl border border-black/5 dark:border-white/5 shadow-apple-sm flex items-center justify-between">
           <div>
             <span className="text-[11px] font-bold text-neutral-400 uppercase tracking-wider">
               Available For Ordering
             </span>
-            <div className="text-2xl font-black text-apple-green mt-1">
+            <div className="text-xl 2xl:text-2xl font-black text-apple-green mt-0.5 2xl:mt-1">
               {menuItems.filter((i) => i.isAvailable).length}
             </div>
           </div>
           <span className="w-3 h-3 rounded-full bg-apple-green"></span>
         </div>
 
-        <div className="p-4 bg-white dark:bg-[#27231D] rounded-3xl border border-black/5 dark:border-white/5 shadow-apple-sm flex items-center justify-between">
+        <div className="p-3.5 2xl:p-4 bg-white dark:bg-[#27231D] rounded-2xl 2xl:rounded-3xl border border-black/5 dark:border-white/5 shadow-apple-sm flex items-center justify-between">
           <div>
             <span className="text-[11px] font-bold text-neutral-400 uppercase tracking-wider">
               Sold Out / Inactive
             </span>
-            <div className="text-2xl font-black text-apple-red mt-1">
+            <div className="text-xl 2xl:text-2xl font-black text-apple-red mt-0.5 2xl:mt-1">
               {menuItems.filter((i) => !i.isAvailable).length}
             </div>
           </div>
@@ -462,7 +462,7 @@ export const CatalogManager: React.FC<CatalogManagerProps> = ({
           </button>
         </div>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-3 2xl:grid-cols-4 gap-4">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-3 2xl:grid-cols-4 gap-3 2xl:gap-4">
           {filteredItems.map((item) => {
             const stockRecord = item.stockItemId
               ? stockItems.find((s) => s.id === item.stockItemId)
@@ -471,7 +471,7 @@ export const CatalogManager: React.FC<CatalogManagerProps> = ({
             return (
               <div
                 key={item.id}
-                className="bg-white dark:bg-[#27231D] rounded-3xl p-5 border border-black/5 dark:border-white/5 shadow-apple-sm flex flex-col justify-between space-y-4 hover:shadow-apple-md transition-all group"
+                className="bg-white dark:bg-[#27231D] rounded-2xl 2xl:rounded-3xl p-4 2xl:p-5 border border-black/5 dark:border-white/5 shadow-apple-sm flex flex-col justify-between space-y-3 2xl:space-y-4 hover:shadow-apple-md transition-all group"
               >
                 {/* Top Badge & Availability Toggle */}
                 <div>

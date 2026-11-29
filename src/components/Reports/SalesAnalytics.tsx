@@ -214,15 +214,15 @@ export const SalesAnalytics: React.FC<SalesAnalyticsProps> = ({
   };
 
   return (
-    <div id="printable-report" className="printable-sheet-area p-6 space-y-6 max-w-7xl mx-auto">
+    <div id="printable-report" className="printable-sheet-area p-3.5 sm:p-4 2xl:p-6 space-y-4 2xl:space-y-6 max-w-7xl mx-auto">
       {/* Header */}
-      <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+      <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-3 2xl:gap-4">
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-2xl bg-apple-green/15 text-apple-green flex items-center justify-center shrink-0">
-            <BarChart3 className="w-6 h-6 stroke-[2.2]" />
+          <div className="w-9 h-9 2xl:w-10 2xl:h-10 rounded-xl 2xl:rounded-2xl bg-apple-green/15 text-apple-green flex items-center justify-center shrink-0">
+            <BarChart3 className="w-5 h-5 2xl:w-6 2xl:h-6 stroke-[2.2]" />
           </div>
           <div>
-            <h2 className="text-xl font-bold text-neutral-900 dark:text-neutral-100 tracking-tight">
+            <h2 className="text-lg 2xl:text-xl font-bold text-neutral-900 dark:text-neutral-100 tracking-tight">
               Business Intelligence &amp; Sales Reports
             </h2>
             <p className="text-xs text-neutral-500 dark:text-neutral-400">
@@ -312,77 +312,77 @@ export const SalesAnalytics: React.FC<SalesAnalyticsProps> = ({
       </div>
 
       {/* KPI Cards: Double-Checked Metrics */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 2xl:gap-4">
         {/* Total Realized Revenue */}
-        <div className="bg-white dark:bg-[#27231D] rounded-3xl p-5 border border-black/5 dark:border-white/5 shadow-apple-sm flex flex-col justify-between">
+        <div className="bg-white dark:bg-[#27231D] rounded-2xl 2xl:rounded-3xl p-4 2xl:p-5 border border-black/5 dark:border-white/5 shadow-apple-sm flex flex-col justify-between">
           <div>
-            <div className="flex items-center justify-between text-neutral-400 text-xs font-semibold uppercase tracking-wider">
+            <div className="flex items-center justify-between text-neutral-400 text-[11px] 2xl:text-xs font-semibold uppercase tracking-wider">
               <span>Net Paid Revenue</span>
               <TrendingUp className="w-4 h-4 text-apple-green" />
             </div>
-            <div className="text-2xl sm:text-3xl font-black text-neutral-900 dark:text-neutral-100 mt-2">
+            <div className="text-xl xl:text-2xl 2xl:text-3xl font-black text-neutral-900 dark:text-neutral-100 mt-1.5 2xl:mt-2">
               {currency} {calculations.totalPaidRevenue.toLocaleString()}
             </div>
           </div>
-          <div className="text-xs text-apple-green font-bold mt-3 flex items-center gap-1">
-            <CheckCircle2 className="w-3.5 h-3.5" />
+          <div className="text-[11px] 2xl:text-xs text-apple-green font-bold mt-2.5 2xl:mt-3 flex items-center gap-1">
+            <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
             <span>From {calculations.paidTicketsCount} paid customer tickets</span>
           </div>
         </div>
 
         {/* Pending Receivables */}
-        <div className="bg-white dark:bg-[#27231D] rounded-3xl p-5 border border-black/5 dark:border-white/5 shadow-apple-sm flex flex-col justify-between">
+        <div className="bg-white dark:bg-[#27231D] rounded-2xl 2xl:rounded-3xl p-4 2xl:p-5 border border-black/5 dark:border-white/5 shadow-apple-sm flex flex-col justify-between">
           <div>
-            <div className="flex items-center justify-between text-neutral-400 text-xs font-semibold uppercase tracking-wider">
+            <div className="flex items-center justify-between text-neutral-400 text-[11px] 2xl:text-xs font-semibold uppercase tracking-wider">
               <span>Unpaid / Counter Bills</span>
               <Clock className="w-4 h-4 text-amber-500" />
             </div>
-            <div className="text-2xl sm:text-3xl font-black text-amber-600 dark:text-amber-400 mt-2">
+            <div className="text-xl xl:text-2xl 2xl:text-3xl font-black text-amber-600 dark:text-amber-400 mt-1.5 2xl:mt-2">
               {currency} {calculations.pendingUnpaidRevenue.toLocaleString()}
             </div>
           </div>
-          <div className="text-xs text-neutral-500 mt-3">
+          <div className="text-[11px] 2xl:text-xs text-neutral-500 mt-2.5 2xl:mt-3">
             {calculations.unpaidTicketsCount} orders eating / awaiting counter settlement
           </div>
         </div>
 
         {/* Total Orders Handled */}
-        <div className="bg-white dark:bg-[#27231D] rounded-3xl p-5 border border-black/5 dark:border-white/5 shadow-apple-sm flex flex-col justify-between">
+        <div className="bg-white dark:bg-[#27231D] rounded-2xl 2xl:rounded-3xl p-4 2xl:p-5 border border-black/5 dark:border-white/5 shadow-apple-sm flex flex-col justify-between">
           <div>
-            <div className="flex items-center justify-between text-neutral-400 text-xs font-semibold uppercase tracking-wider">
+            <div className="flex items-center justify-between text-neutral-400 text-[11px] 2xl:text-xs font-semibold uppercase tracking-wider">
               <span>Total Tickets</span>
               <Receipt className="w-4 h-4 text-apple-blue" />
             </div>
-            <div className="text-2xl sm:text-3xl font-black text-neutral-900 dark:text-neutral-100 mt-2">
+            <div className="text-xl xl:text-2xl 2xl:text-3xl font-black text-neutral-900 dark:text-neutral-100 mt-1.5 2xl:mt-2">
               {calculations.totalOrderTickets} Orders
             </div>
           </div>
-          <div className="text-xs text-neutral-500 mt-3 flex items-center gap-2">
+          <div className="text-[11px] 2xl:text-xs text-neutral-500 mt-2.5 2xl:mt-3 flex items-center gap-2">
             <span>{calculations.cancelledTicketsCount} cancelled tickets</span>
           </div>
         </div>
 
         {/* Average Ticket Size */}
-        <div className="bg-white dark:bg-[#27231D] rounded-3xl p-5 border border-black/5 dark:border-white/5 shadow-apple-sm flex flex-col justify-between">
+        <div className="bg-white dark:bg-[#27231D] rounded-2xl 2xl:rounded-3xl p-4 2xl:p-5 border border-black/5 dark:border-white/5 shadow-apple-sm flex flex-col justify-between">
           <div>
-            <div className="flex items-center justify-between text-neutral-400 text-xs font-semibold uppercase tracking-wider">
+            <div className="flex items-center justify-between text-neutral-400 text-[11px] 2xl:text-xs font-semibold uppercase tracking-wider">
               <span>Avg Ticket Size (AOV)</span>
               <ArrowUpRight className="w-4 h-4 text-apple-indigo" />
             </div>
-            <div className="text-2xl sm:text-3xl font-black text-apple-indigo mt-2">
+            <div className="text-xl xl:text-2xl 2xl:text-3xl font-black text-apple-indigo mt-1.5 2xl:mt-2">
               {currency} {calculations.averageTicket.toLocaleString()}
             </div>
           </div>
-          <div className="text-xs text-neutral-500 mt-3">
+          <div className="text-[11px] 2xl:text-xs text-neutral-500 mt-2.5 2xl:mt-3">
             Average customer spend per transaction
           </div>
         </div>
       </div>
 
       {/* Brother Performance & Channel Breakdown */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 2xl:gap-6">
         {/* Brother Duty Breakdown */}
-        <div className="bg-white dark:bg-[#27231D] rounded-3xl p-6 border border-black/5 dark:border-white/5 shadow-apple-sm space-y-4">
+        <div className="bg-white dark:bg-[#27231D] rounded-2xl 2xl:rounded-3xl p-4 2xl:p-6 border border-black/5 dark:border-white/5 shadow-apple-sm space-y-3.5 2xl:space-y-4">
           <div className="flex items-center justify-between">
             <h3 className="font-bold text-sm text-neutral-900 dark:text-neutral-100 flex items-center gap-2">
               <UserCheck className="w-4 h-4 text-apple-blue" />
@@ -438,7 +438,7 @@ export const SalesAnalytics: React.FC<SalesAnalyticsProps> = ({
         </div>
 
         {/* Revenue by Channel */}
-        <div className="bg-white dark:bg-[#27231D] rounded-3xl p-6 border border-black/5 dark:border-white/5 shadow-apple-sm space-y-4">
+        <div className="bg-white dark:bg-[#27231D] rounded-2xl 2xl:rounded-3xl p-4 2xl:p-6 border border-black/5 dark:border-white/5 shadow-apple-sm space-y-3.5 2xl:space-y-4">
           <h3 className="font-bold text-sm text-neutral-900 dark:text-neutral-100 flex items-center gap-2">
             <UtensilsCrossed className="w-4 h-4 text-apple-orange" />
             <span>Revenue by Channel</span>
@@ -511,7 +511,7 @@ export const SalesAnalytics: React.FC<SalesAnalyticsProps> = ({
         </div>
 
         {/* Best Selling Items */}
-        <div className="bg-white dark:bg-[#27231D] rounded-3xl p-6 border border-black/5 dark:border-white/5 shadow-apple-sm space-y-4">
+        <div className="bg-white dark:bg-[#27231D] rounded-2xl 2xl:rounded-3xl p-4 2xl:p-6 border border-black/5 dark:border-white/5 shadow-apple-sm space-y-3.5 2xl:space-y-4">
           <h3 className="font-bold text-sm text-neutral-900 dark:text-neutral-100">Top Best-Selling Menu Items</h3>
 
           {calculations.topItems.length === 0 ? (

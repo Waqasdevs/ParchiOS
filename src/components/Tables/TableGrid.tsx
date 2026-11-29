@@ -192,11 +192,11 @@ export const TableGrid: React.FC<TableGridProps> = ({
   };
 
   return (
-    <div className="p-6 space-y-6">
+    <div className="p-3.5 sm:p-4 2xl:p-6 space-y-4 2xl:space-y-6">
       {/* Top Banner & Stats */}
-      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 2xl:gap-4">
         <div>
-          <h2 className="text-xl font-bold text-neutral-900 dark:text-neutral-100 tracking-tight">
+          <h2 className="text-lg 2xl:text-xl font-bold text-neutral-900 dark:text-neutral-100 tracking-tight">
             Dining Floor Management
           </h2>
           <p className="text-xs text-neutral-500 dark:text-neutral-400 mt-0.5">
@@ -205,15 +205,15 @@ export const TableGrid: React.FC<TableGridProps> = ({
         </div>
 
         {/* Status Metrics & Add Table Button */}
-        <div className="flex items-center gap-3">
-          <div className="px-3.5 py-1.5 rounded-2xl bg-white dark:bg-neutral-800 border border-black/5 dark:border-white/5 shadow-apple-sm flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2 2xl:gap-3 shrink-0">
+          <div className="px-3 2xl:px-3.5 py-1.5 rounded-xl 2xl:rounded-2xl bg-white dark:bg-neutral-800 border border-black/5 dark:border-white/5 shadow-apple-sm flex items-center gap-2">
             <span className="w-2.5 h-2.5 rounded-full bg-apple-green"></span>
             <span className="text-xs font-semibold text-neutral-700 dark:text-neutral-300">
               {availableTables} Vacant
             </span>
           </div>
 
-          <div className="px-3.5 py-1.5 rounded-2xl bg-white dark:bg-neutral-800 border border-black/5 dark:border-white/5 shadow-apple-sm flex items-center gap-2">
+          <div className="px-3 2xl:px-3.5 py-1.5 rounded-xl 2xl:rounded-2xl bg-white dark:bg-neutral-800 border border-black/5 dark:border-white/5 shadow-apple-sm flex items-center gap-2">
             <span className="w-2.5 h-2.5 rounded-full bg-apple-orange"></span>
             <span className="text-xs font-semibold text-neutral-700 dark:text-neutral-300">
               {occupiedTables} Occupied
@@ -222,7 +222,7 @@ export const TableGrid: React.FC<TableGridProps> = ({
 
           <button
             onClick={handleOpenAddModal}
-            className="apple-button px-4 py-2 rounded-2xl bg-apple-blue hover:bg-apple-blue-hover text-white font-bold text-xs shadow-apple-sm flex items-center gap-1.5 transition-all"
+            className="apple-button px-3.5 2xl:px-4 py-1.5 2xl:py-2 rounded-xl 2xl:rounded-2xl bg-apple-blue hover:bg-apple-blue-hover text-white font-bold text-xs shadow-apple-sm flex items-center gap-1.5 transition-all"
           >
             <Plus className="w-4 h-4" />
             <span>Add Table</span>
@@ -231,7 +231,7 @@ export const TableGrid: React.FC<TableGridProps> = ({
       </div>
 
       {/* Zone Segmented Filters */}
-      <div className="flex items-center gap-2 overflow-x-auto pb-1">
+      <div className="flex items-center gap-1.5 sm:gap-2 flex-wrap pb-1">
         {zones.map(z => (
           <button
             key={z.id}
@@ -239,7 +239,7 @@ export const TableGrid: React.FC<TableGridProps> = ({
               sound.playTap();
               setSelectedZone(z.id);
             }}
-            className={`apple-button px-4 py-2 rounded-2xl text-xs font-semibold transition-all ${
+            className={`apple-button shrink-0 whitespace-nowrap px-3 py-1.5 2xl:px-4 2xl:py-2 rounded-xl 2xl:rounded-2xl text-xs font-semibold transition-all ${
               selectedZone === z.id
                 ? 'bg-apple-blue text-white shadow-apple-sm'
                 : 'bg-white/80 dark:bg-neutral-800/80 text-neutral-600 dark:text-neutral-300 border border-black/5 dark:border-white/5 hover:bg-white'
@@ -251,7 +251,7 @@ export const TableGrid: React.FC<TableGridProps> = ({
       </div>
 
       {/* Tables Grid */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-3 2xl:grid-cols-4 gap-5">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-4 gap-3.5 2xl:gap-5">
         {filteredTables.map(table => {
           const tableOrder = activeOrders.find(
             o => o.tableNumber === table.number && o.status !== 'delivered' && o.status !== 'cancelled'
@@ -277,7 +277,7 @@ export const TableGrid: React.FC<TableGridProps> = ({
           return (
             <div
               key={table.id}
-              className={`bg-white dark:bg-[#27231D] rounded-3xl p-5 border shadow-apple-sm flex flex-col justify-between space-y-4 hover:shadow-apple-md transition-all ${
+              className={`bg-white dark:bg-[#27231D] rounded-2xl 2xl:rounded-3xl p-4 2xl:p-5 border shadow-apple-sm flex flex-col justify-between space-y-3 2xl:space-y-4 hover:shadow-apple-md transition-all ${
                 isOccupied 
                   ? 'border-apple-orange/30 ring-1 ring-apple-orange/10' 
                   : 'border-black/5 dark:border-white/5'
