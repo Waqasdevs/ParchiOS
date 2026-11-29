@@ -1,11 +1,12 @@
 'use client';
 
 import React, { useState } from 'react';
-import type { 
-  OrderItem, 
-  OrderType, 
-  Table, 
-  PaymentMethod, 
+import type {
+  Order,
+  OrderItem,
+  OrderType,
+  Table,
+  PaymentMethod,
   PaymentStatus,
   CustomerInfo,
   Employee
@@ -51,6 +52,8 @@ interface CartDrawerProps {
   onCompleteOrder: (paymentMethod: PaymentMethod, paymentStatus: PaymentStatus) => void;
   onCloseMobile?: () => void;
   neutralTheme?: boolean;
+  activeOrders?: Order[];
+  onOpenOrderInLiveOrders?: (orderId: string) => void;
 }
 
 export const CartDrawer: React.FC<CartDrawerProps> = ({
@@ -75,10 +78,35 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
   onCompleteOrder,
   onCloseMobile,
   neutralTheme = false,
+  activeOrders = [],
+  onOpenOrderInLiveOrders,
 }) => {
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>('cash');
   const [showDiscountInput, setShowDiscountInput] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
+
+  // Detect if selected Dine-In table already has an active seated ticket (for Round 2)
+  const seatedTableObj = selectedTable
+    ? availableTables.find(t => t.number === selectedTable)
+    : undefined;
+  const seatedTableOrder =
+    orderType === 'dine_in' && selectedTable
+      ? activeOrders.find(
+          o =>
+            o.type === 'dine_in' &&
+            o.tableNumber === selectedTable &&
+            o.status !== 'delivered' &&
+            o.status !== 'cancelled'
+        ) ||
+        (seatedTableObj?.currentOrderId
+          ? activeOrders.find(o => o.id === seatedTableObj.currentOrderId)
+          : undefined)
+      : undefined;
+  const isSeatedTable = Boolean(
+    orderType === 'dine_in' &&
+      selectedTable &&
+      (seatedTableOrder || seatedTableObj?.status === 'occupied' || seatedTableObj?.status === 'billed')
+  );
 
   // Financial Calculations
   const subtotal = cart.reduce((sum, item) => sum + item.price * item.quantity, 0);
@@ -88,24 +116,26 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
   const effectiveDelivery = orderType === 'delivery' ? deliveryCharge : 0;
   const grandTotal = taxableAmount + taxAmount + effectiveDelivery;
 
+  const isMissingTable = orderType === 'dine_in' && !selectedTable;
+  const isCheckoutDisabled = cart.length === 0 || isMissingTable || isSubmitting;
+
+  const nextStepHint =
+    cart.length === 0
+      ? orderType === 'dine_in' && !selectedTable
+        ? 'Add an item to start, then select a table'
+        : 'Add an item to start'
+      : isMissingTable
+      ? 'Select a table above to send this order'
+      : isSeatedTable
+      ? `Adds ${cart.reduce((t, i) => t + i.quantity, 0)} item(s) to ${seatedTableOrder?.token || `Table ${selectedTable}`}`
+      : orderType === 'dine_in'
+      ? `Ready to send to kitchen for Table ${selectedTable}`
+      : orderType === 'takeaway'
+      ? 'Ready to send takeaway order (pay on pickup)'
+      : `Ready to place delivery order (${paymentMethod === 'cash' ? 'COD' : 'Paid'})`;
+
   const handleCheckout = () => {
-    if (cart.length === 0 || isSubmitting) return;
-
-    if (orderType === 'dine_in') {
-      if (!selectedTable) {
-        sound.playAlert();
-        alert('Please select a Table Number for Dine-In order');
-        return;
-      }
-      const currentTbl = availableTables.find(t => t.number === selectedTable);
-      if (currentTbl && (currentTbl.status === 'occupied' || currentTbl.status === 'billed')) {
-        sound.playAlert();
-        alert(`Table ${selectedTable} already has an active order and is occupied! Please choose a vacant table, or settle Table ${selectedTable}'s bill first.`);
-        return;
-      }
-    }
-
-    // Delivery validation removed as requested - customer info is optional
+    if (isCheckoutDisabled) return;
 
     setIsSubmitting(true);
     sound.playSuccess();
@@ -170,7 +200,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
         </div>
 
         {/* Cupertino Segmented Control for Order Type */}
-        <div className="p-1 bg-black/[0.05] dark:bg-white/[0.06] rounded-xl 2xl:rounded-2xl flex items-center gap-1">
+        <div className="p-1 bg-black/[0.06] dark:bg-white/[0.08] rounded-xl 2xl:rounded-2xl flex items-center gap-1">
           <button
             onClick={() => {
               sound.playTap();
@@ -178,8 +208,8 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
             }}
             className={`flex-1 py-1 2xl:py-1.5 rounded-lg 2xl:rounded-xl text-[11px] 2xl:text-xs font-semibold flex items-center justify-center gap-1 2xl:gap-1.5 transition-all ${
               orderType === 'dine_in'
-                ? 'bg-white dark:bg-neutral-800 text-neutral-900 dark:text-neutral-100 shadow-apple-sm'
-                : 'text-neutral-500 hover:text-neutral-900 dark:hover:text-neutral-100'
+                ? 'bg-apple-blue text-white shadow-apple-sm'
+                : 'text-neutral-700 dark:text-neutral-200 hover:bg-white/60 dark:hover:bg-neutral-800/60'
             }`}
           >
             <UtensilsCrossed className="w-3 h-3 2xl:w-3.5 2xl:h-3.5 shrink-0" />
@@ -193,8 +223,8 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
             }}
             className={`flex-1 py-1 2xl:py-1.5 rounded-lg 2xl:rounded-xl text-[11px] 2xl:text-xs font-semibold flex items-center justify-center gap-1 2xl:gap-1.5 transition-all ${
               orderType === 'takeaway'
-                ? 'bg-white dark:bg-neutral-800 text-neutral-900 dark:text-neutral-100 shadow-apple-sm'
-                : 'text-neutral-500 hover:text-neutral-900 dark:hover:text-neutral-100'
+                ? 'bg-apple-blue text-white shadow-apple-sm'
+                : 'text-neutral-700 dark:text-neutral-200 hover:bg-white/60 dark:hover:bg-neutral-800/60'
             }`}
           >
             <ShoppingBag className="w-3 h-3 2xl:w-3.5 2xl:h-3.5 shrink-0" />
@@ -208,8 +238,8 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
             }}
             className={`flex-1 py-1 2xl:py-1.5 rounded-lg 2xl:rounded-xl text-[11px] 2xl:text-xs font-semibold flex items-center justify-center gap-1 2xl:gap-1.5 transition-all ${
               orderType === 'delivery'
-                ? 'bg-white dark:bg-neutral-800 text-neutral-900 dark:text-neutral-100 shadow-apple-sm'
-                : 'text-neutral-500 hover:text-neutral-900 dark:hover:text-neutral-100'
+                ? 'bg-apple-blue text-white shadow-apple-sm'
+                : 'text-neutral-700 dark:text-neutral-200 hover:bg-white/60 dark:hover:bg-neutral-800/60'
             }`}
           >
             <Bike className="w-3 h-3 2xl:w-3.5 2xl:h-3.5 shrink-0" />
@@ -219,36 +249,55 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
 
         {/* Context Specific Inputs */}
         {orderType === 'dine_in' && (
-          <div className="space-y-1 2xl:space-y-1.5 bg-neutral-100/70 dark:bg-neutral-800/50 p-2 2xl:p-2.5 rounded-xl 2xl:rounded-2xl">
+          <div className="space-y-1.5 bg-neutral-100/80 dark:bg-neutral-800/60 p-2 2xl:p-2.5 rounded-xl 2xl:rounded-2xl border border-black/5 dark:border-white/5">
             <div className="flex items-center justify-between gap-2">
-              <span className="text-[11px] 2xl:text-xs font-semibold text-neutral-600 dark:text-neutral-400 shrink-0">Select Table:</span>
+              <span className="text-[11px] 2xl:text-xs font-semibold text-neutral-700 dark:text-neutral-200 shrink-0">Table:</span>
               <select
                 value={selectedTable || ''}
                 onChange={(e) => {
                   sound.playTap();
                   onSelectTable(e.target.value || null);
                 }}
-                className="text-[11px] 2xl:text-xs font-bold bg-white dark:bg-neutral-700 text-neutral-900 dark:text-neutral-100 px-2.5 2xl:px-3 py-1 2xl:py-1.5 rounded-lg 2xl:rounded-xl border border-neutral-300 dark:border-neutral-600 focus:outline-none max-w-[175px] 2xl:max-w-[200px] min-w-0"
+                className="text-[11px] 2xl:text-xs font-bold bg-white dark:bg-neutral-700 text-neutral-900 dark:text-neutral-100 px-2.5 2xl:px-3 py-1 2xl:py-1.5 rounded-lg 2xl:rounded-xl border border-neutral-300 dark:border-neutral-600 focus:outline-none focus:ring-2 focus:ring-apple-blue/30 max-w-[185px] 2xl:max-w-[215px] min-w-0"
               >
-                <option value="">-- Choose Vacant Table --</option>
+                <option value="">-- Choose Table --</option>
                 {availableTables.map((t) => {
-                  const isOccupied = t.status === 'occupied' || t.status === 'billed';
+                  const tableActiveOrder = activeOrders.find(
+                    o => o.type === 'dine_in' && o.tableNumber === t.number && o.status !== 'delivered' && o.status !== 'cancelled'
+                  );
+                  const isOccupied = t.status === 'occupied' || t.status === 'billed' || Boolean(tableActiveOrder);
                   return (
-                    <option 
-                      key={t.id} 
-                      value={t.number}
-                      disabled={isOccupied && t.number !== selectedTable}
-                      className={isOccupied ? 'text-neutral-400 bg-neutral-100 dark:bg-neutral-800' : ''}
-                    >
-                      {t.number} ({t.zone} - {t.capacity}p) {isOccupied ? '🔴 [Occupied]' : '🟢 [Vacant]'}
+                    <option key={t.id} value={t.number}>
+                      {t.number} ({t.capacity}p) {isOccupied ? `• Seated (${tableActiveOrder?.token || 'Active'})` : '• Vacant'}
                     </option>
                   );
                 })}
               </select>
             </div>
-            <p className="text-[10px] text-neutral-500 dark:text-neutral-400 italic leading-tight">
-              * Occupied tables are locked. Bill is settled at counter after dining.
-            </p>
+
+            {isSeatedTable ? (
+              <div className="flex items-center justify-between gap-2 pt-1 border-t border-black/5 dark:border-white/10">
+                <p className="text-[10px] font-medium text-neutral-700 dark:text-neutral-200 leading-tight">
+                  Seated party ({seatedTableOrder?.token || selectedTable}) • Sends as Round 2
+                </p>
+                {seatedTableOrder && onOpenOrderInLiveOrders && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      sound.playTap();
+                      onOpenOrderInLiveOrders(seatedTableOrder.id);
+                    }}
+                    className="text-[10px] font-bold text-apple-blue hover:underline whitespace-nowrap shrink-0"
+                  >
+                    Open Ticket →
+                  </button>
+                )}
+              </div>
+            ) : (
+              <p className="text-[10px] text-neutral-700 dark:text-neutral-300 leading-tight">
+                Pick a vacant table to start, or pick a seated table to add Round 2 items.
+              </p>
+            )}
           </div>
         )}
 
@@ -506,33 +555,40 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
           </div>
         )}
 
+        {/* Contextual Next Step Hint */}
+        <div
+          className={`px-2.5 py-1.5 rounded-xl text-[11px] font-semibold flex items-center justify-between gap-2 ${
+            isCheckoutDisabled
+              ? 'bg-black/[0.05] dark:bg-white/[0.07] text-neutral-700 dark:text-neutral-200'
+              : 'bg-apple-blue/10 text-apple-blue'
+          }`}
+        >
+          <span>{nextStepHint}</span>
+        </div>
+
         {/* Complete Order Primary Trigger */}
         <button
           onClick={handleCheckout}
-          disabled={cart.length === 0 || isSubmitting}
-          className={`w-full apple-button py-2.5 2xl:py-3.5 rounded-xl 2xl:rounded-2xl text-white font-bold text-xs 2xl:text-sm shadow-apple-md transition-all active:scale-[0.98] disabled:opacity-50 disabled:bg-neutral-200 dark:disabled:bg-neutral-800 disabled:text-neutral-400 dark:disabled:text-neutral-500 disabled:shadow-none disabled:pointer-events-none flex items-center justify-center gap-2 ${
-            neutralTheme
-              ? 'bg-apple-blue hover:bg-apple-blue-hover'
-              : orderType === 'dine_in'
-              ? 'bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-600 hover:to-amber-700'
-              : orderType === 'takeaway'
-              ? 'bg-gradient-to-r from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700'
-              : 'bg-gradient-to-r from-indigo-500 to-indigo-600 hover:from-indigo-600 hover:to-indigo-700'
-          }`}
+          disabled={isCheckoutDisabled}
+          className="w-full apple-button py-2.5 2xl:py-3.5 rounded-xl 2xl:rounded-2xl text-white font-bold text-xs 2xl:text-sm shadow-apple-md transition-all active:scale-[0.98] disabled:opacity-75 disabled:bg-neutral-200 dark:disabled:bg-neutral-800 disabled:text-neutral-600 dark:disabled:text-neutral-300 disabled:shadow-none disabled:pointer-events-none flex items-center justify-center gap-2 bg-apple-blue hover:bg-apple-blue-hover"
         >
           {orderType === 'dine_in' ? (
             <>
-              <UtensilsCrossed className="w-4 h-4" />
-              <span>Send to Kitchen (Pay Later)</span>
+              <UtensilsCrossed className="w-4 h-4 shrink-0" />
+              <span>
+                {isSeatedTable
+                  ? `Add Items to ${seatedTableOrder?.token || `Table ${selectedTable}`}`
+                  : 'Send to Kitchen (Pay Later)'}
+              </span>
             </>
           ) : orderType === 'takeaway' ? (
             <>
-              <ShoppingBag className="w-4 h-4" />
+              <ShoppingBag className="w-4 h-4 shrink-0" />
               <span>Send Takeaway Order (Pay on Pickup)</span>
             </>
           ) : (
             <>
-              <Bike className="w-4 h-4" />
+              <Bike className="w-4 h-4 shrink-0" />
               <span>Place Delivery Order {paymentMethod === 'cash' ? '(COD)' : '(Paid)'}</span>
             </>
           )}

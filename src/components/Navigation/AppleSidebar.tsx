@@ -121,19 +121,19 @@ export const AppleSidebar: React.FC<AppleSidebarProps> = ({
               onClick={() => onSelectTab(item.id)}
               className={`w-full flex items-center justify-between px-2.5 py-1.5 xl:px-3 xl:py-2 2xl:px-3.5 2xl:py-2.5 rounded-xl font-medium text-[13px] 2xl:text-[14px] transition-all duration-150 ${
                 isActive
-                  ? 'bg-ink text-ivory dark:bg-ivory dark:text-ink shadow-apple-sm font-semibold'
-                  : 'text-neutral-700 dark:text-neutral-300 hover:bg-neutral-200/60 dark:hover:bg-neutral-800/60 active:scale-[0.98]'
+                  ? 'bg-apple-blue text-white shadow-apple-sm font-semibold'
+                  : 'text-neutral-700 dark:text-neutral-200 hover:bg-neutral-200/60 dark:hover:bg-neutral-800/60 active:scale-[0.98]'
               }`}
             >
               <div className="flex items-center gap-2.5 2xl:gap-3 min-w-0">
-                <Icon className={`w-4 h-4 shrink-0 ${isActive ? 'text-ivory dark:text-ink' : 'text-neutral-500 dark:text-neutral-400'}`} />
+                <Icon className={`w-4 h-4 shrink-0 ${isActive ? 'text-white' : 'text-neutral-600 dark:text-neutral-300'}`} />
                 <span className="truncate">{item.label}</span>
               </div>
               {item.badge > 0 && (
                 <span
                   className={`text-[10px] 2xl:text-[11px] font-bold px-1.5 2xl:px-2 py-0.5 rounded-full shrink-0 ${
-                    isActive 
-                      ? 'bg-rush text-white' 
+                    isActive
+                      ? 'bg-white/20 text-white'
                       : 'bg-rush text-white shadow-sm'
                   }`}
                 >

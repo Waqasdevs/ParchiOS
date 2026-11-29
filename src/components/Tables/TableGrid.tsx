@@ -242,7 +242,7 @@ export const TableGrid: React.FC<TableGridProps> = ({
             className={`apple-button shrink-0 whitespace-nowrap px-3 py-1.5 2xl:px-4 2xl:py-2 rounded-xl 2xl:rounded-2xl text-xs font-semibold transition-all ${
               selectedZone === z.id
                 ? 'bg-apple-blue text-white shadow-apple-sm'
-                : 'bg-white/80 dark:bg-neutral-800/80 text-neutral-600 dark:text-neutral-300 border border-black/5 dark:border-white/5 hover:bg-white'
+                : 'bg-white dark:bg-neutral-800/80 text-neutral-700 dark:text-neutral-200 border border-black/10 dark:border-white/10 hover:bg-neutral-50'
             }`}
           >
             {z.label}

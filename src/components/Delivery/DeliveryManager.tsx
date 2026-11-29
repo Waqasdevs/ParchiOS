@@ -165,7 +165,7 @@ export const DeliveryManager: React.FC<DeliveryManagerProps> = ({
                       sound.playSuccess();
                       onUpdateStatus(order.id, 'out_for_delivery');
                     }}
-                    className="apple-button inline-flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 h-10 px-4 bg-apple-indigo hover:bg-indigo-600 text-white font-bold text-xs rounded-xl shadow-apple-sm transition-all"
+                    className="apple-button inline-flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 h-10 px-4 bg-apple-blue hover:bg-apple-blue-hover text-white font-bold text-xs rounded-xl shadow-apple-sm transition-all"
                   >
                     <Navigation className="w-3.5 h-3.5 shrink-0" />
                     <span>Dispatch on Road</span>

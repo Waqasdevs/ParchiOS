@@ -29,20 +29,20 @@
     --apple-border: 58 53 45;
   }
 
-  /* Custom Neutral Palette Theme: #2D0D10, #723020, #AC5D3F, #DEBD9C, #BC8E5A */
+  /* Custom Neutral Palette Theme: #2D0D10, #8A2B20 (Brick Red), #AC5D3F, #DEBD9C, #BC8E5A */
   [data-client-theme="haji-pizza"] {
     --apple-bg: 248 242 234;
     --apple-card: 255 253 250;
     --apple-text: 45 13 16;
-    --apple-gray: 114 48 32;
+    --apple-gray: 92 61 52;
     --apple-border: 222 189 156;
     --brand-ivory: 252 246 239;
     --brand-ink: 45 13 16;
     --brand-rush: 172 93 63;
-    --brand-primary: 114 48 32;
-    --brand-primary-hover: 90 36 23;
+    --brand-primary: 138 43 32;
+    --brand-primary-hover: 112 33 24;
     --brand-gold: 188 142 90;
-    --brand-indigo: 114 48 32;
+    --brand-indigo: 138 43 32;
     background-color: #F8F2EA;
     color: #2D0D10;
   }
@@ -62,6 +62,17 @@
     --brand-indigo: 188 142 90;
     background-color: #200A0C;
     color: #FAF2E8;
+  }
+
+  /* Darken muted taupe labels and captions so staff scan instructions easily */
+  [data-client-theme="haji-pizza"] .text-neutral-400,
+  [data-client-theme="haji-pizza"] .text-neutral-500 {
+    color: #5E4035;
+  }
+
+  .dark [data-client-theme="haji-pizza"] .text-neutral-400,
+  .dark [data-client-theme="haji-pizza"] .text-neutral-500 {
+    color: #DEC1A4;
   }
 
   * {

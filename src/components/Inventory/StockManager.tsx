@@ -90,7 +90,7 @@ export const StockManager: React.FC<StockManagerProps> = ({
               sound.playTap();
               setShowNewItemModal(true);
             }}
-            className="apple-button px-3.5 2xl:px-4 py-1.5 2xl:py-2 bg-neutral-900 dark:bg-white text-white dark:text-neutral-900 font-bold text-xs rounded-xl 2xl:rounded-2xl shadow-apple-sm transition-all"
+            className="apple-button px-3.5 2xl:px-4 py-1.5 2xl:py-2 bg-apple-blue hover:bg-apple-blue-hover text-white font-bold text-xs rounded-xl 2xl:rounded-2xl shadow-apple-sm transition-all"
           >
             <Plus className="w-3.5 h-3.5 mr-1.5" />
             Add Stock Item

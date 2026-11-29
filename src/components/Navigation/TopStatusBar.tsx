@@ -13,7 +13,6 @@ import {
   Volume2, 
   VolumeX,
   Clock,
-  Download,
   AlertTriangle,
   X,
   Copy,
@@ -229,19 +228,6 @@ export const TopStatusBar: React.FC<TopStatusBarProps> = ({
 
       {/* Right Controls */}
       <div className="flex items-center gap-1 sm:gap-1.5 2xl:gap-2 shrink-0">
-        {/* Install Desktop App Button (Desktop only) */}
-        <button
-          onClick={() => {
-            if (soundEnabled) sound.playTap();
-            onOpenInstall();
-          }}
-          className="hidden sm:flex items-center gap-1.5 px-2.5 2xl:px-3 py-1.5 2xl:py-2 bg-neutral-100 hover:bg-neutral-200 dark:bg-neutral-800 dark:hover:bg-neutral-700 text-neutral-800 dark:text-neutral-200 rounded-xl text-[11px] 2xl:text-xs font-bold border border-black/5 dark:border-white/5 transition-all shadow-apple-sm whitespace-nowrap"
-          title="Download & Install POS on this Laptop"
-        >
-          <Download className="w-3.5 h-3.5 text-apple-blue" />
-          <span className="hidden xl:inline">Install App</span>
-        </button>
-
         {/* New Order Button */}
         <button
           onClick={() => {

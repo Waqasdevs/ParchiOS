@@ -84,6 +84,7 @@ export const PosDemoWorkspace: React.FC<PosDemoWorkspaceProps> = ({ preset = nul
   const [isInstallModalOpen, setIsInstallModalOpen] = useState<boolean>(false);
   const [deferredPrompt, setDeferredPrompt] = useState<any>(null);
   const [currentStaff, setCurrentStaff] = useState<Employee | null>(null);
+  const [focusedOrderId, setFocusedOrderId] = useState<string | null>(null);
 
   // Initialize Dexie Seed Data, Sync Context & PWA Install Listener on mount
   useEffect(() => {
@@ -165,7 +166,7 @@ export const PosDemoWorkspace: React.FC<PosDemoWorkspaceProps> = ({ preset = nul
 
   const seedMenuItems = preset ? preset.menuItems : HFC_MENU_ITEMS;
 
-  // Ensure every item has its itemNumber from catalog or sequential fallback
+  // Ensure every item has its itemNumber from catalog and preserve numeric order (e.g. DEAL-1, DEAL-2..DEAL-10)
   const enrichedMenuItems = useMemo(() => {
     const catalogMap = new Map<string, number>();
     seedMenuItems.forEach(i => {
@@ -173,12 +174,18 @@ export const PosDemoWorkspace: React.FC<PosDemoWorkspaceProps> = ({ preset = nul
     });
 
     let nextNum = seedMenuItems.length + 1;
-    return menuItems.map(item => {
+    const mapped = menuItems.map(item => {
       if (item.itemNumber) return item;
       if (catalogMap.has(item.id)) {
         return { ...item, itemNumber: catalogMap.get(item.id) };
       }
       return { ...item, itemNumber: nextNum++ };
+    });
+
+    return mapped.sort((a, b) => {
+      const numDiff = (a.itemNumber ?? 999999) - (b.itemNumber ?? 999999);
+      if (numDiff !== 0) return numDiff;
+      return a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: 'base' });
     });
   }, [menuItems, seedMenuItems]);
 
@@ -314,8 +321,79 @@ export const PosDemoWorkspace: React.FC<PosDemoWorkspaceProps> = ({ preset = nul
     const effectiveDelivery = orderType === 'delivery' ? deliveryCharge : 0;
     const grandTotal = taxableAmount + taxAmount + effectiveDelivery;
 
-    const tokenPrefix = preset?.tokenPrefix || 'HFC';
     const allOrders = await activeDb.orders.toArray();
+
+    // Check if Dine-In selected table already has an active unpaid seated order -> append Round 2
+    const existingSeatedOrder =
+      orderType === 'dine_in' && selectedTable
+        ? allOrders.find(
+            o =>
+              o.type === 'dine_in' &&
+              o.tableNumber === selectedTable &&
+              o.status !== 'delivered' &&
+              o.status !== 'cancelled'
+          )
+        : undefined;
+
+    if (existingSeatedOrder) {
+      const mergedItems = [...(existingSeatedOrder.items || [])];
+      for (const cartItem of cart) {
+        const matchIdx = mergedItems.findIndex(
+          mi =>
+            mi.menuItemId === cartItem.menuItemId &&
+            JSON.stringify(mi.selectedModifiers) === JSON.stringify(cartItem.selectedModifiers) &&
+            (mi.notes || '') === (cartItem.notes || '')
+        );
+        if (matchIdx >= 0) {
+          mergedItems[matchIdx] = {
+            ...mergedItems[matchIdx],
+            quantity: mergedItems[matchIdx].quantity + cartItem.quantity,
+          };
+        } else {
+          mergedItems.push({ ...cartItem });
+        }
+      }
+
+      const mergedSubtotal = mergedItems.reduce((sum, i) => sum + i.price * i.quantity, 0);
+      const mergedDiscount = Math.max(existingSeatedOrder.discount || 0, discountAmount);
+      const mergedTaxable = Math.max(0, mergedSubtotal - mergedDiscount);
+      const mergedTax = Math.round((mergedTaxable * settings.taxRate) / 100);
+      const mergedTotal = mergedTaxable + mergedTax + (existingSeatedOrder.deliveryCharge || 0);
+
+      const updatedOrder: Order = {
+        ...existingSeatedOrder,
+        items: mergedItems,
+        subtotal: mergedSubtotal,
+        discount: mergedDiscount,
+        tax: mergedTax,
+        total: mergedTotal,
+        status: existingSeatedOrder.status === 'served' ? 'preparing' : existingSeatedOrder.status,
+        updatedAt: new Date().toISOString(),
+      };
+
+      await activeDb.orders.put(updatedOrder);
+      await syncManager.queueMutation('orders', 'UPDATE', updatedOrder);
+
+      for (const item of cart) {
+        const menuItem = menuItems.find(m => m.id === item.menuItemId);
+        if (menuItem?.stockItemId) {
+          const stockRecord = stockMap[menuItem.stockItemId];
+          if (stockRecord) {
+            const newStock = Math.max(0, stockRecord.currentStock - item.quantity);
+            await activeDb.stock.update(stockRecord.id, { currentStock: newStock });
+            await syncManager.queueMutation('stock', 'UPDATE', { id: stockRecord.id, currentStock: newStock });
+          }
+        }
+      }
+
+      sound.playSuccess();
+      setCart([]);
+      setSelectedTable(null);
+      setDiscountPercentage(0);
+      return;
+    }
+
+    const tokenPrefix = preset?.tokenPrefix || 'HFC';
     const maxTokenNum = allOrders.reduce((max, o) => {
       const match = o.token?.match(/\d+/);
       const val = match ? parseInt(match[0], 10) : 0;
@@ -828,6 +906,8 @@ export const PosDemoWorkspace: React.FC<PosDemoWorkspaceProps> = ({ preset = nul
               onViewReceipt={(order) => setActiveReceiptOrder(order)}
               onSettleBill={handleSettleBill}
               onSaveOrder={handleEditOrder}
+              focusedOrderId={focusedOrderId}
+              onClearFocusedOrder={() => setFocusedOrderId(null)}
             />
           )}
 
@@ -924,6 +1004,11 @@ export const PosDemoWorkspace: React.FC<PosDemoWorkspaceProps> = ({ preset = nul
             onClearCart={handleClearCart}
             onCompleteOrder={handleCompleteOrder}
             neutralTheme={isNeutralTheme}
+            activeOrders={activeOrders}
+            onOpenOrderInLiveOrders={(orderId) => {
+              setFocusedOrderId(orderId);
+              setCurrentTab('orders');
+            }}
           />
         </div>
       )}
@@ -983,6 +1068,12 @@ export const PosDemoWorkspace: React.FC<PosDemoWorkspaceProps> = ({ preset = nul
               }}
               onCloseMobile={() => setIsMobileCartOpen(false)}
               neutralTheme={isNeutralTheme}
+              activeOrders={activeOrders}
+              onOpenOrderInLiveOrders={(orderId) => {
+                setFocusedOrderId(orderId);
+                setCurrentTab('orders');
+                setIsMobileCartOpen(false);
+              }}
             />
           </div>
         </div>
