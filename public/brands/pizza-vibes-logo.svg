@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120" role="img" aria-label="Pizza Vibes Logo">
+  <defs>
+    <linearGradient id="pvBg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FFF8EF"/>
+      <stop offset="100%" stop-color="#FFE8D6"/>
+    </linearGradient>
+    <linearGradient id="pvOrange" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#F05D28"/>
+      <stop offset="100%" stop-color="#D84819"/>
+    </linearGradient>
+  </defs>
+  <!-- Rounded square badge -->
+  <rect x="4" y="4" width="112" height="112" rx="26" fill="url(#pvBg)" stroke="#F05D28" stroke-width="3.5"/>
+  <!-- Vibe arcs (top right) -->
+  <path d="M 76 26 A 18 18 0 0 1 94 44" fill="none" stroke="#F05D28" stroke-width="4" stroke-linecap="round" opacity="0.9"/>
+  <path d="M 80 18 A 26 26 0 0 1 102 40" fill="none" stroke="#2D7952" stroke-width="3.5" stroke-linecap="round" opacity="0.85"/>
+  <!-- Geometric pizza slice -->
+  <path d="M 27 89 L 47 30 C 62 34 77 45 87 60 Z" fill="url(#pvOrange)"/>
+  <!-- Crust arc -->
+  <path d="M 44 26 C 62 31 79 44 91 61" fill="none" stroke="#24221F" stroke-width="8" stroke-linecap="round"/>
+  <!-- Pepperoni & basil toppings -->
+  <circle cx="52" cy="52" r="5.5" fill="#FFF8EF"/>
+  <circle cx="65" cy="61" r="5" fill="#FFF8EF"/>
+  <circle cx="44" cy="70" r="4.5" fill="#24221F"/>
+  <ellipse cx="58" cy="72" rx="5.5" ry="3.2" transform="rotate(-28 58 72)" fill="#2D7952"/>
+</svg>

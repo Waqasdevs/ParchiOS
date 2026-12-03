@@ -75,6 +75,51 @@
     color: #DEC1A4;
   }
 
+  /* Pizza Vibes Website Theme (pakistanpizza.com): #FFFDF9 bg, #FFFFFF cards, #FFF6ED cream, #24221F ink, #F05D28 sunset orange, #D84819 hover, #2D7952 green */
+  [data-client-theme="pizza-vibes"] {
+    --apple-bg: 255 248 239;
+    --apple-card: 255 255 255;
+    --apple-text: 36 34 31;
+    --apple-gray: 107 101 93;
+    --apple-border: 238 233 226;
+    --brand-ivory: 255 246 237;
+    --brand-ink: 36 34 31;
+    --brand-rush: 240 93 40;
+    --brand-primary: 240 93 40;
+    --brand-primary-hover: 216 72 25;
+    --brand-gold: 45 121 82;
+    --brand-indigo: 240 93 40;
+    background-color: #FFF8EF;
+    color: #24221F;
+  }
+
+  .dark [data-client-theme="pizza-vibes"] {
+    --apple-bg: 30 25 21;
+    --apple-card: 43 36 30;
+    --apple-text: 249 239 228;
+    --apple-gray: 199 184 170;
+    --apple-border: 68 57 48;
+    --brand-ivory: 48 40 33;
+    --brand-ink: 249 239 228;
+    --brand-rush: 240 93 40;
+    --brand-primary: 240 93 40;
+    --brand-primary-hover: 216 72 25;
+    --brand-gold: 169 226 176;
+    --brand-indigo: 255 162 124;
+    background-color: #1E1915;
+    color: #F9EFE4;
+  }
+
+  [data-client-theme="pizza-vibes"] .text-neutral-400,
+  [data-client-theme="pizza-vibes"] .text-neutral-500 {
+    color: #6B655D;
+  }
+
+  .dark [data-client-theme="pizza-vibes"] .text-neutral-400,
+  .dark [data-client-theme="pizza-vibes"] .text-neutral-500 {
+    color: #C7B8AA;
+  }
+
   * {
     -webkit-tap-highlight-color: transparent;
   }

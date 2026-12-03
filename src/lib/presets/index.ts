@@ -1,8 +1,10 @@
 import { hajiPizzaPreset } from './hajiPizza';
+import { pizzaVibesPreset } from './pizzaVibes';
 import type { DemoPreset } from './types';
 
 const CLIENT_PRESETS: Record<string, DemoPreset> = {
   'haji-pizza': hajiPizzaPreset,
+  'pizza-vibes': pizzaVibesPreset,
 };
 
 export function getClientPreset(slug?: string): DemoPreset | null {
