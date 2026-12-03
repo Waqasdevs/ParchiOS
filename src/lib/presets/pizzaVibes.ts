@@ -665,7 +665,7 @@ export const pizzaVibesPreset: DemoPreset = {
   bannerSubtitle: 'Custom Interactive POS Preview',
   bannerTag: 'Items [#1]–[#45] • Delivery Rs. 100',
   sidebarSubtitle: 'Pakpattan • POS',
-  badgeText: 'Custom Client Preview',
+  badgeText: '',
   settings: {
     id: 'default',
     restaurantName: 'Pizza Vibes',
