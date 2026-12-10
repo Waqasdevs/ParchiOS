@@ -834,10 +834,11 @@
       showToast('Welcome to ParchiOS Dispatcher!');
 
       syncFromCloud(false, true);
-      if (syncTimer) clearInterval(syncTimer);
-      syncTimer = setInterval(() => {
-        if (!document.hidden) syncFromCloud(false, false);
-      }, 10000);
+      if (syncTimer) {
+        clearInterval(syncTimer);
+        syncTimer = null;
+      }
+      // Manual refresh & on-save sync only (no background polling).
     }
 
     function lockPortal() {

@@ -1,11 +1,20 @@
 import crypto from 'crypto';
 import { NextResponse } from 'next/server';
-import { get, put } from '@vercel/blob';
 
 export const dynamic = 'force-dynamic';
 
-const STATUS_BLOB_PATH = 'outreach/batch6-statuses.json';
+const STORE_KEY = 'batch6-statuses';
 const MAX_HISTORY_PER_LEAD = 50;
+
+const SUPABASE_URL =
+  process.env.OUTREACH_SUPABASE_URL ||
+  process.env.NEXT_PUBLIC_SUPABASE_URL ||
+  'https://uczyhuujjvcvoqiooocn.supabase.co';
+
+const SUPABASE_KEY =
+  process.env.OUTREACH_SUPABASE_KEY ||
+  process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ||
+  'sb_publishable_yTt_bJfL9IhUR2oXnVJ_NQ_a3jQokRl';
 
 const VALID_AUTH_HASHES = new Set([
   '3b494374df4674f4f31920d9cc25b38ea04a6f71117bea5fcb5fc58eefc751ef',
@@ -35,48 +44,76 @@ interface OutreachStoreData {
   updatedAt: string;
 }
 
-function isAuthorized(request: Request): boolean {
+function getValidatedPasscode(request: Request): string | null {
   const rawPasscode = request.headers.get('x-outreach-passcode');
-  if (!rawPasscode) return false;
+  if (!rawPasscode) return null;
   const clean = rawPasscode.trim().toLowerCase();
-  if (!clean) return false;
+  if (!clean) return null;
   const hash = crypto.createHash('sha256').update(clean).digest('hex');
-  return VALID_AUTH_HASHES.has(hash);
+  return VALID_AUTH_HASHES.has(hash) ? clean : null;
 }
 
-function hasBlobCredentials(): boolean {
-  return Boolean(process.env.BLOB_READ_WRITE_TOKEN || process.env.VERCEL_OIDC_TOKEN);
-}
+async function readStatusStore(passcode: string): Promise<OutreachStoreData> {
+  const url = `${SUPABASE_URL}/rest/v1/parchios_outreach_store?store_key=eq.${encodeURIComponent(
+    STORE_KEY
+  )}&select=statuses,history,updated_at&limit=1`;
 
-async function readStatusStore(): Promise<{ data: OutreachStoreData; etag?: string }> {
-  const result = await get(STATUS_BLOB_PATH, {
-    access: 'private',
-    useCache: false,
+  const res = await fetch(url, {
+    method: 'GET',
+    cache: 'no-store',
+    headers: {
+      apikey: SUPABASE_KEY,
+      'x-outreach-passcode': passcode,
+      Accept: 'application/json',
+    },
   });
 
-  if (!result || result.statusCode !== 200) {
-    return {
-      data: { statuses: {}, history: {}, updatedAt: new Date(0).toISOString() },
-      etag: undefined,
-    };
+  if (!res.ok) {
+    const detail = await res.text().catch(() => '');
+    throw new Error(`Supabase read failed (${res.status}): ${detail}`);
   }
 
-  try {
-    const rawText = await new Response(result.stream).text();
-    const parsed = JSON.parse(rawText) as Partial<OutreachStoreData>;
-    return {
-      data: {
-        statuses: parsed?.statuses && typeof parsed.statuses === 'object' ? parsed.statuses : {},
-        history: parsed?.history && typeof parsed.history === 'object' ? parsed.history : {},
-        updatedAt: typeof parsed?.updatedAt === 'string' ? parsed.updatedAt : new Date().toISOString(),
-      },
-      etag: result.blob.etag,
-    };
-  } catch {
-    return {
-      data: { statuses: {}, history: {}, updatedAt: new Date(0).toISOString() },
-      etag: result.blob.etag,
-    };
+  const rows = (await res.json()) as Array<{
+    statuses?: Record<string, LeadStatusRecord>;
+    history?: Record<string, LeadHistoryEvent[]>;
+    updated_at?: string;
+  }>;
+
+  const row = rows?.[0];
+  if (!row) {
+    return { statuses: {}, history: {}, updatedAt: new Date(0).toISOString() };
+  }
+
+  return {
+    statuses: row.statuses && typeof row.statuses === 'object' ? row.statuses : {},
+    history: row.history && typeof row.history === 'object' ? row.history : {},
+    updatedAt: typeof row.updated_at === 'string' ? row.updated_at : new Date().toISOString(),
+  };
+}
+
+async function writeStatusStore(passcode: string, store: OutreachStoreData): Promise<void> {
+  const url = `${SUPABASE_URL}/rest/v1/parchios_outreach_store?on_conflict=store_key`;
+
+  const res = await fetch(url, {
+    method: 'POST',
+    cache: 'no-store',
+    headers: {
+      apikey: SUPABASE_KEY,
+      'x-outreach-passcode': passcode,
+      'Content-Type': 'application/json',
+      Prefer: 'resolution=merge-duplicates,return=minimal',
+    },
+    body: JSON.stringify({
+      store_key: STORE_KEY,
+      statuses: store.statuses,
+      history: store.history,
+      updated_at: store.updatedAt,
+    }),
+  });
+
+  if (!res.ok) {
+    const detail = await res.text().catch(() => '');
+    throw new Error(`Supabase write failed (${res.status}): ${detail}`);
   }
 }
 
@@ -93,16 +130,13 @@ function sanitizeNote(value: unknown): string | undefined {
 }
 
 export async function GET(request: Request) {
-  if (!isAuthorized(request)) {
+  const passcode = getValidatedPasscode(request);
+  if (!passcode) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   }
 
-  if (!hasBlobCredentials()) {
-    return NextResponse.json({ error: 'Cloud storage not configured' }, { status: 503 });
-  }
-
   try {
-    const { data } = await readStatusStore();
+    const data = await readStatusStore(passcode);
     return NextResponse.json(
       { ok: true, statuses: data.statuses, history: data.history, updatedAt: data.updatedAt },
       { headers: { 'Cache-Control': 'no-store, max-age=0' } }
@@ -114,12 +148,9 @@ export async function GET(request: Request) {
 }
 
 export async function POST(request: Request) {
-  if (!isAuthorized(request)) {
+  const passcode = getValidatedPasscode(request);
+  if (!passcode) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
-  }
-
-  if (!hasBlobCredentials()) {
-    return NextResponse.json({ error: 'Cloud storage not configured' }, { status: 503 });
   }
 
   let body: Record<string, unknown>;
@@ -150,7 +181,7 @@ export async function POST(request: Request) {
   }
 
   try {
-    const { data } = await readStatusStore();
+    const data = await readStatusStore(passcode);
     const nextStatuses: Record<string, LeadStatusRecord> = { ...data.statuses };
     const nextHistory: Record<string, LeadHistoryEvent[]> = { ...data.history };
     const now = new Date().toISOString();
@@ -225,13 +256,7 @@ export async function POST(request: Request) {
       updatedAt: now,
     };
 
-    await put(STATUS_BLOB_PATH, JSON.stringify(nextStore), {
-      access: 'private',
-      addRandomSuffix: false,
-      allowOverwrite: true,
-      contentType: 'application/json',
-      cacheControlMaxAge: 60,
-    });
+    await writeStatusStore(passcode, nextStore);
 
     return NextResponse.json(
       {
