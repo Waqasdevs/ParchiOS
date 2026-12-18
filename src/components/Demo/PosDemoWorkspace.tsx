@@ -1,7 +1,8 @@
 'use client';
 
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useRef, useCallback } from 'react';
 import Link from 'next/link';
+import { Bell, Phone, MapPin, CheckCircle2, X, RefreshCw, ExternalLink } from 'lucide-react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { db as defaultDb, getDemoDatabase, seedInitialData } from '@/lib/db';
 import { HFC_MENU_ITEMS } from '@/lib/initialCatalog';
@@ -47,6 +48,21 @@ interface PosDemoWorkspaceProps {
   preset?: DemoPreset | null;
 }
 
+interface OnlineOrderRecord {
+  id: string;
+  restaurant_slug: string;
+  customer_name: string;
+  customer_phone: string;
+  customer_address: string;
+  customer_notes?: string;
+  items: Array<{ menuItemId?: string; name: string; price: number; quantity: number }>;
+  subtotal: number;
+  delivery_fee: number;
+  total: number;
+  status: 'pending' | 'confirmed' | 'rejected';
+  created_at: string;
+}
+
 export const PosDemoWorkspace: React.FC<PosDemoWorkspaceProps> = ({ preset = null }) => {
   const activeDb = useMemo(
     () => (preset ? getDemoDatabase(preset.dbName) : defaultDb),
@@ -86,6 +102,15 @@ export const PosDemoWorkspace: React.FC<PosDemoWorkspaceProps> = ({ preset = nul
   const [currentStaff, setCurrentStaff] = useState<Employee | null>(null);
   const [focusedOrderId, setFocusedOrderId] = useState<string | null>(null);
 
+  // Incoming Online Orders state
+  const orderSlug = preset?.slug || 'parchios-demo';
+  const orderLinkPath = preset ? `/order/${preset.slug}` : '/order/demo';
+  const [onlineOrders, setOnlineOrders] = useState<OnlineOrderRecord[]>([]);
+  const [isOnlineOrdersOpen, setIsOnlineOrdersOpen] = useState<boolean>(false);
+  const [isFetchingOnline, setIsFetchingOnline] = useState<boolean>(false);
+  const seenOnlineIdsRef = useRef<Set<string>>(new Set());
+  const initialOnlineLoadedRef = useRef<boolean>(false);
+
   // Initialize Dexie Seed Data, Sync Context & PWA Install Listener on mount
   useEffect(() => {
     let isMounted = true;
@@ -111,6 +136,66 @@ export const PosDemoWorkspace: React.FC<PosDemoWorkspaceProps> = ({ preset = nul
       window.removeEventListener('beforeinstallprompt', handleBeforeInstall);
     };
   }, [activeDb, preset]);
+
+  // Fetch pending online orders on mount, window focus, and BroadcastChannel events
+  const fetchOnlineOrders = useCallback(async (ringIfNew = true) => {
+    setIsFetchingOnline(true);
+    try {
+      const res = await fetch(`/api/online-orders?slug=${encodeURIComponent(orderSlug)}`, {
+        cache: 'no-store',
+      });
+      if (!res.ok) return;
+      const data = await res.json();
+      const list: OnlineOrderRecord[] = Array.isArray(data.orders) ? data.orders : [];
+      setOnlineOrders(list);
+
+      let hasUnseen = false;
+      for (const ord of list) {
+        if (!seenOnlineIdsRef.current.has(ord.id)) {
+          if (initialOnlineLoadedRef.current) hasUnseen = true;
+          seenOnlineIdsRef.current.add(ord.id);
+        }
+      }
+      initialOnlineLoadedRef.current = true;
+
+      if (hasUnseen && ringIfNew) {
+        if (soundEnabled) sound.playBell();
+        setIsOnlineOrdersOpen(true);
+      }
+    } catch {
+      // ignore offline fetch failures
+    } finally {
+      setIsFetchingOnline(false);
+    }
+  }, [orderSlug, soundEnabled]);
+
+  useEffect(() => {
+    fetchOnlineOrders(false);
+
+    const handleFocus = () => {
+      fetchOnlineOrders(true);
+    };
+    window.addEventListener('focus', handleFocus);
+
+    let channel: BroadcastChannel | null = null;
+    try {
+      channel = new BroadcastChannel('parchios-online-orders');
+      channel.onmessage = (event) => {
+        if (event.data?.type === 'NEW_ONLINE_ORDER' && event.data?.slug === orderSlug) {
+          if (soundEnabled) sound.playBell();
+          fetchOnlineOrders(false);
+          setIsOnlineOrdersOpen(true);
+        }
+      };
+    } catch {
+      // BroadcastChannel unsupported
+    }
+
+    return () => {
+      window.removeEventListener('focus', handleFocus);
+      if (channel) channel.close();
+    };
+  }, [fetchOnlineOrders, orderSlug, soundEnabled]);
 
   // Sync Dark Mode class with <html>
   useEffect(() => {
@@ -461,6 +546,75 @@ export const PosDemoWorkspace: React.FC<PosDemoWorkspaceProps> = ({ preset = nul
     setCart([]);
     setSelectedTable(null);
     setCustomerInfo({ name: '', phone: '', address: '', landmark: '' });
+  };
+
+  // --- Confirm or Reject Incoming Online Order ---
+  const handleConfirmOnlineOrder = async (rec: OnlineOrderRecord) => {
+    try {
+      const allOrders = await activeDb.orders.toArray();
+      const prefix = preset?.tokenPrefix || 'ON';
+      const nextNum = allOrders.length + 101;
+      const newOrder: Order = {
+        id: `online-${rec.id}`,
+        token: `${prefix}-W${nextNum}`,
+        type: 'delivery',
+        status: 'preparing',
+        paymentStatus: 'pending',
+        paymentMethod: 'cash',
+        customer: {
+          name: rec.customer_name,
+          phone: rec.customer_phone,
+          address: rec.customer_address,
+          landmark: rec.customer_notes || '',
+        },
+        items: rec.items.map((it, idx) => ({
+          id: `oi-web-${idx}-${Date.now()}`,
+          menuItemId: it.menuItemId || `web-${idx}`,
+          name: it.name,
+          price: it.price,
+          quantity: it.quantity,
+        })),
+        subtotal: rec.subtotal,
+        tax: 0,
+        discount: 0,
+        deliveryCharge: rec.delivery_fee,
+        total: rec.total,
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString(),
+        serverName: 'Online Order Link',
+      };
+
+      await activeDb.orders.put(newOrder);
+      await syncManager.queueMutation('orders', 'CREATE', newOrder);
+
+      await fetch('/api/online-orders', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id: rec.id, status: 'confirmed' }),
+      });
+
+      setOnlineOrders((prev) => prev.filter((o) => o.id !== rec.id));
+      if (soundEnabled) sound.playSuccess();
+      setFocusedOrderId(newOrder.id);
+      setCurrentTab('orders');
+      setIsOnlineOrdersOpen(false);
+    } catch {
+      alert('Could not confirm online order. Please try again.');
+    }
+  };
+
+  const handleRejectOnlineOrder = async (rec: OnlineOrderRecord) => {
+    try {
+      await fetch('/api/online-orders', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id: rec.id, status: 'rejected' }),
+      });
+      setOnlineOrders((prev) => prev.filter((o) => o.id !== rec.id));
+      if (soundEnabled) sound.playTap();
+    } catch {
+      // ignore
+    }
   };
 
   // --- Settle Bill (Dine-In counter checkout) ---
@@ -849,6 +1003,12 @@ export const PosDemoWorkspace: React.FC<PosDemoWorkspaceProps> = ({ preset = nul
           onToggleMobileSidebar={() => setIsMobileSidebarOpen(prev => !prev)}
           onToggleMobileCart={() => setIsMobileCartOpen(prev => !prev)}
           cartItemCount={cartItemCount}
+          orderLinkPath={orderLinkPath}
+          pendingOnlineCount={onlineOrders.length}
+          onOpenOnlineOrders={() => {
+            fetchOnlineOrders(false);
+            setIsOnlineOrdersOpen(true);
+          }}
         />
 
         {/* Tab Content Router */}
@@ -968,6 +1128,8 @@ export const PosDemoWorkspace: React.FC<PosDemoWorkspaceProps> = ({ preset = nul
               orders={orders}
               currency={settings.currency}
               onViewReceipt={(order) => setActiveReceiptOrder(order)}
+              ownerPhone={settings.phone}
+              restaurantName={settings.restaurantName}
             />
           )}
 
@@ -1112,6 +1274,123 @@ export const PosDemoWorkspace: React.FC<PosDemoWorkspaceProps> = ({ preset = nul
           deferredPrompt={deferredPrompt}
           onTriggerInstall={handleTriggerInstall}
         />
+      )}
+
+      {/* --- Incoming Online Orders Modal --- */}
+      {isOnlineOrdersOpen && (
+        <div className="fixed inset-0 z-50 bg-black/55 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="bg-apple-card rounded-3xl max-w-xl w-full max-h-[85vh] flex flex-col border border-apple-border shadow-2xl overflow-hidden">
+            <div className="p-4 sm:p-5 border-b border-apple-border flex items-center justify-between gap-3">
+              <div className="flex items-center gap-2.5">
+                <div className="w-9 h-9 rounded-xl bg-red-100 dark:bg-red-950/50 text-red-600 dark:text-red-400 flex items-center justify-center">
+                  <Bell className="w-5 h-5" />
+                </div>
+                <div>
+                  <h3 className="text-base font-extrabold">Incoming Online Orders</h3>
+                  <p className="text-xs text-neutral-500">
+                    Orders placed via customer share link ({onlineOrders.length} waiting)
+                  </p>
+                </div>
+              </div>
+              <div className="flex items-center gap-1.5">
+                <button
+                  onClick={() => fetchOnlineOrders(true)}
+                  className="p-2 rounded-xl hover:bg-black/5 dark:hover:bg-white/5 text-neutral-600 dark:text-neutral-300"
+                  title="Refresh incoming online orders"
+                >
+                  <RefreshCw className={`w-4 h-4 ${isFetchingOnline ? 'animate-spin' : ''}`} />
+                </button>
+                <Link
+                  href={orderLinkPath}
+                  target="_blank"
+                  className="px-2.5 py-1.5 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-bold inline-flex items-center gap-1"
+                >
+                  <span>Open Menu</span>
+                  <ExternalLink className="w-3 h-3" />
+                </Link>
+                <button
+                  onClick={() => setIsOnlineOrdersOpen(false)}
+                  className="p-1.5 rounded-full hover:bg-black/5"
+                >
+                  <X className="w-5 h-5" />
+                </button>
+              </div>
+            </div>
+
+            <div className="p-4 sm:p-5 overflow-y-auto space-y-3 flex-1">
+              {onlineOrders.length === 0 ? (
+                <div className="text-center py-10 space-y-2">
+                  <p className="text-sm font-bold text-neutral-600 dark:text-neutral-300">
+                    No pending online orders right now
+                  </p>
+                  <p className="text-xs text-neutral-500">
+                    Share your <span className="font-mono font-semibold">{orderLinkPath}</span> link on WhatsApp — new customer orders will ring the bell here.
+                  </p>
+                </div>
+              ) : (
+                onlineOrders.map((ord) => (
+                  <div
+                    key={ord.id}
+                    className="rounded-2xl border border-apple-border bg-apple-bg p-4 space-y-3"
+                  >
+                    <div className="flex items-start justify-between gap-2">
+                      <div>
+                        <div className="text-sm font-extrabold">{ord.customer_name}</div>
+                        <a
+                          href={`tel:${ord.customer_phone}`}
+                          className="inline-flex items-center gap-1 text-xs font-mono font-bold text-apple-blue hover:underline mt-0.5"
+                        >
+                          <Phone className="w-3 h-3" />
+                          <span>{ord.customer_phone}</span>
+                        </a>
+                      </div>
+                      <span className="text-sm font-black font-mono text-apple-blue">
+                        {settings.currency} {Number(ord.total).toLocaleString()}
+                      </span>
+                    </div>
+
+                    <div className="flex items-start gap-1.5 text-xs text-neutral-600 dark:text-neutral-300">
+                      <MapPin className="w-3.5 h-3.5 shrink-0 mt-0.5 text-red-500" />
+                      <span>
+                        {ord.customer_address}
+                        {ord.customer_notes ? ` (${ord.customer_notes})` : ''}
+                      </span>
+                    </div>
+
+                    <div className="rounded-xl bg-apple-card border border-apple-border p-2.5 space-y-1 text-xs">
+                      {ord.items.map((it, idx) => (
+                        <div key={idx} className="flex justify-between">
+                          <span className="font-medium">
+                            {it.quantity}× {it.name}
+                          </span>
+                          <span className="font-mono text-neutral-500">
+                            {settings.currency} {(it.price * it.quantity).toLocaleString()}
+                          </span>
+                        </div>
+                      ))}
+                    </div>
+
+                    <div className="flex items-center gap-2 pt-1">
+                      <button
+                        onClick={() => handleConfirmOnlineOrder(ord)}
+                        className="flex-1 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center justify-center gap-1.5"
+                      >
+                        <CheckCircle2 className="w-4 h-4" />
+                        <span>Confirm &amp; Send to Kitchen</span>
+                      </button>
+                      <button
+                        onClick={() => handleRejectOnlineOrder(ord)}
+                        className="px-3.5 py-2.5 rounded-xl bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 text-xs font-bold"
+                      >
+                        Reject / Spam
+                      </button>
+                    </div>
+                  </div>
+                ))
+              )}
+            </div>
+          </div>
+        </div>
       )}
     </div>
   );

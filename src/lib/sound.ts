@@ -108,6 +108,32 @@ class SoundEffectsManager {
       osc.stop(now + 0.2);
     } catch {}
   }
+
+  // Incoming Online Order Service Bell (distinct 3-tone chime)
+  playBell() {
+    const ctx = this.getContext();
+    if (!ctx) return;
+    try {
+      const now = ctx.currentTime;
+      const notes = [
+        { freq: 880, offset: 0, dur: 0.22 },
+        { freq: 1174.66, offset: 0.14, dur: 0.25 },
+        { freq: 1567.98, offset: 0.28, dur: 0.55 },
+      ];
+      for (const n of notes) {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(n.freq, now + n.offset);
+        gain.gain.setValueAtTime(0.18, now + n.offset);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + n.offset + n.dur);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now + n.offset);
+        osc.stop(now + n.offset + n.dur);
+      }
+    } catch {}
+  }
 }
 
 export const sound = new SoundEffectsManager();

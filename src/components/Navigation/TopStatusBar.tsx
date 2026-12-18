@@ -20,7 +20,9 @@ import {
   Trash2,
   ExternalLink,
   Menu,
-  ShoppingBag
+  ShoppingBag,
+  Bell,
+  Share2
 } from 'lucide-react';
 import { syncManager, type SyncStatus } from '@/lib/sync';
 import { sound } from '@/lib/sound';
@@ -39,6 +41,9 @@ interface TopStatusBarProps {
   onToggleMobileSidebar?: () => void;
   onToggleMobileCart?: () => void;
   cartItemCount?: number;
+  orderLinkPath?: string;
+  pendingOnlineCount?: number;
+  onOpenOnlineOrders?: () => void;
 }
 
 export const TopStatusBar: React.FC<TopStatusBarProps> = ({
@@ -54,6 +59,9 @@ export const TopStatusBar: React.FC<TopStatusBarProps> = ({
   onToggleMobileSidebar,
   onToggleMobileCart,
   cartItemCount = 0,
+  orderLinkPath,
+  pendingOnlineCount = 0,
+  onOpenOnlineOrders,
 }) => {
   const [syncStatus, setSyncStatus] = useState<SyncStatus>({
     isOnline: true,
@@ -68,7 +76,17 @@ export const TopStatusBar: React.FC<TopStatusBarProps> = ({
   const [syncFeedback, setSyncFeedback] = useState<string | null>(null);
   const [showErrorModal, setShowErrorModal] = useState<string | null>(null);
   const [copiedSchema, setCopiedSchema] = useState(false);
+  const [copiedOrderLink, setCopiedOrderLink] = useState(false);
   const [isClearingQueue, setIsClearingQueue] = useState(false);
+
+  const handleCopyOrderLink = () => {
+    if (!orderLinkPath) return;
+    if (soundEnabled) sound.playTap();
+    const fullUrl = `${window.location.origin}${orderLinkPath}`;
+    navigator.clipboard.writeText(fullUrl).catch(() => {});
+    setCopiedOrderLink(true);
+    setTimeout(() => setCopiedOrderLink(false), 2500);
+  };
 
   const handleCopySchema = () => {
     sound.playTap();
@@ -228,6 +246,52 @@ export const TopStatusBar: React.FC<TopStatusBarProps> = ({
 
       {/* Right Controls */}
       <div className="flex items-center gap-1 sm:gap-1.5 2xl:gap-2 shrink-0">
+        {/* Share Customer Online Order Link */}
+        {orderLinkPath && (
+          <div className="flex items-center rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800/60 overflow-hidden">
+            <button
+              onClick={handleCopyOrderLink}
+              className="flex items-center gap-1 px-2 sm:px-2.5 py-1.5 text-[11px] 2xl:text-xs font-semibold text-emerald-700 dark:text-emerald-300 hover:bg-emerald-100/70 dark:hover:bg-emerald-900/40 transition-colors whitespace-nowrap"
+              title="Copy customer online ordering link to share on WhatsApp"
+            >
+              {copiedOrderLink ? <Check className="w-3.5 h-3.5" /> : <Share2 className="w-3.5 h-3.5" />}
+              <span className="hidden md:inline">{copiedOrderLink ? 'Copied Link!' : 'Order Link'}</span>
+            </button>
+            <Link
+              href={orderLinkPath}
+              target="_blank"
+              className="px-1.5 py-1.5 border-l border-emerald-200 dark:border-emerald-800/60 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-100/70 dark:hover:bg-emerald-900/40 transition-colors"
+              title="Open customer online menu"
+            >
+              <ExternalLink className="w-3 h-3" />
+            </Link>
+          </div>
+        )}
+
+        {/* Incoming Online Orders Notification Bell */}
+        {onOpenOnlineOrders && (
+          <button
+            onClick={() => {
+              if (soundEnabled) sound.playTap();
+              onOpenOnlineOrders();
+            }}
+            className={`relative p-1.5 sm:p-2 rounded-xl transition-colors ${
+              pendingOnlineCount > 0
+                ? 'bg-red-50 text-red-600 dark:bg-red-950/50 dark:text-red-400 border border-red-200 dark:border-red-800'
+                : 'text-neutral-600 dark:text-neutral-300 hover:bg-neutral-200/50 dark:hover:bg-neutral-800/50'
+            }`}
+            title="Incoming Online Orders"
+            aria-label="Incoming Online Orders"
+          >
+            <Bell className={`w-4 h-4 ${pendingOnlineCount > 0 ? 'animate-bounce' : ''}`} />
+            {pendingOnlineCount > 0 && (
+              <span className="absolute -top-1 -right-1 bg-red-600 text-white text-[10px] font-black h-4 min-w-[16px] px-1 rounded-full flex items-center justify-center shadow-sm">
+                {pendingOnlineCount}
+              </span>
+            )}
+          </button>
+        )}
+
         {/* New Order Button */}
         <button
           onClick={() => {

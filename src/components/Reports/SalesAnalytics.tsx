@@ -19,7 +19,8 @@ import {
   CheckCircle2,
   Clock,
   ArrowUpRight,
-  Filter
+  Filter,
+  MessageCircle
 } from 'lucide-react';
 import { sound } from '@/lib/sound';
 import { printSalesReport } from '@/lib/thermalPrinter';
@@ -30,14 +31,25 @@ interface SalesAnalyticsProps {
   orders: Order[];
   currency: string;
   onViewReceipt: (order: Order) => void;
+  ownerPhone?: string;
+  restaurantName?: string;
 }
 
 export const SalesAnalytics: React.FC<SalesAnalyticsProps> = ({
   orders,
   currency,
   onViewReceipt,
+  ownerPhone = '',
+  restaurantName = 'parchiOS',
 }) => {
   const [period, setPeriod] = useState<ReportPeriod>('today');
+  const [waPhoneInput, setWaPhoneInput] = useState<string>(ownerPhone);
+
+  React.useEffect(() => {
+    if (ownerPhone && !waPhoneInput) {
+      setWaPhoneInput(ownerPhone);
+    }
+  }, [ownerPhone, waPhoneInput]);
   
   // Custom date picker state (YYYY-MM-DD)
   const todayStr = new Date().toISOString().split('T')[0];
@@ -213,6 +225,50 @@ export const SalesAnalytics: React.FC<SalesAnalyticsProps> = ({
     });
   };
 
+  const handleSendWhatsAppReport = () => {
+    sound.playTap();
+    const rawDigits = (waPhoneInput || ownerPhone || '').replace(/[^\d]/g, '');
+    let waDigits = rawDigits;
+    if (waDigits.startsWith('0') && waDigits.length === 11) {
+      waDigits = `92${waDigits.slice(1)}`;
+    } else if (waDigits.startsWith('3') && waDigits.length === 10) {
+      waDigits = `92${waDigits}`;
+    }
+
+    const dateStamp = new Date().toLocaleString('en-PK', {
+      dateStyle: 'medium',
+      timeStyle: 'short',
+    });
+
+    const topLines = calculations.topItems
+      .slice(0, 5)
+      .map((it, idx) => `${idx + 1}. ${it.name} x${it.quantity} (${currency} ${it.revenue.toLocaleString()})`)
+      .join('\n');
+
+    const lines = [
+      `*${restaurantName} — ${periodLabels[period]}*`,
+      `Generated: ${dateStamp}`,
+      `────────────────────`,
+      `💰 *Paid Revenue:* ${currency} ${calculations.totalPaidRevenue.toLocaleString()} (${calculations.paidTicketsCount} bills)`,
+      calculations.pendingUnpaidRevenue > 0
+        ? `⏳ *Open/Unpaid:* ${currency} ${calculations.pendingUnpaidRevenue.toLocaleString()} (${calculations.unpaidTicketsCount} bills)`
+        : null,
+      `🧾 *Total Orders:* ${calculations.totalOrderTickets} | *Avg Ticket:* ${currency} ${calculations.averageTicket.toLocaleString()}`,
+      `────────────────────`,
+      `*Channels:*`,
+      `• Dine-In: ${calculations.dineInCount} (${currency} ${calculations.dineInRevenue.toLocaleString()})`,
+      `• Takeaway: ${calculations.takeawayCount} (${currency} ${calculations.takeawayRevenue.toLocaleString()})`,
+      `• Delivery: ${calculations.deliveryCount} (${currency} ${calculations.deliveryRevenue.toLocaleString()})`,
+      `────────────────────`,
+      `*Payments:* Cash ${currency} ${calculations.cashRevenue.toLocaleString()} | Card/Online ${currency} ${calculations.cardRevenue.toLocaleString()}`,
+      topLines ? `────────────────────\n*Top Items:*\n${topLines}` : null,
+    ].filter(Boolean);
+
+    const text = encodeURIComponent(lines.join('\n'));
+    const url = waDigits ? `https://wa.me/${waDigits}?text=${text}` : `https://wa.me/?text=${text}`;
+    window.open(url, '_blank', 'noopener,noreferrer');
+  };
+
   return (
     <div id="printable-report" className="printable-sheet-area p-3.5 sm:p-4 2xl:p-6 space-y-4 2xl:space-y-6 max-w-7xl mx-auto">
       {/* Header */}
@@ -232,7 +288,25 @@ export const SalesAnalytics: React.FC<SalesAnalyticsProps> = ({
         </div>
 
         {/* Action Controls */}
-        <div className="flex items-center gap-2 self-start md:self-auto">
+        <div className="flex flex-wrap items-center gap-2 self-start md:self-auto no-print">
+          <div className="flex items-center rounded-xl bg-white dark:bg-neutral-800 border border-black/5 dark:border-white/5 shadow-apple-sm overflow-hidden">
+            <input
+              type="tel"
+              value={waPhoneInput}
+              onChange={(e) => setWaPhoneInput(e.target.value)}
+              placeholder="Owner 03XX..."
+              aria-label="Owner WhatsApp Number"
+              className="w-32 sm:w-36 px-2.5 py-2 text-xs font-mono bg-transparent text-neutral-800 dark:text-neutral-100 placeholder-neutral-400 focus:outline-none"
+            />
+            <button
+              onClick={handleSendWhatsAppReport}
+              className="px-3 py-2 bg-[#16A34A] hover:bg-[#15803D] text-white text-xs font-bold flex items-center gap-1.5 transition-all whitespace-nowrap"
+              title="Send daily report directly to Owner WhatsApp"
+            >
+              <MessageCircle className="w-3.5 h-3.5" />
+              <span>Send to WhatsApp</span>
+            </button>
+          </div>
           <button
             onClick={handlePrintSummary}
             className="apple-button px-3.5 py-2 rounded-xl bg-white dark:bg-neutral-800 border border-black/5 dark:border-white/5 hover:bg-neutral-100 dark:hover:bg-neutral-700 text-xs font-bold shadow-apple-sm flex items-center gap-1.5 transition-all text-neutral-800 dark:text-neutral-200"

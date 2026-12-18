@@ -120,6 +120,96 @@
     color: #C7B8AA;
   }
 
+  /* The Burger Club Attock Theme: Warm cream/charcoal + Crimson Red (#D91E2A) + Crown Gold (#D99A0E) */
+  [data-client-theme="burger-club"] {
+    --apple-bg: 247 244 239;
+    --apple-card: 255 255 255;
+    --apple-text: 24 22 20;
+    --apple-gray: 94 87 80;
+    --apple-border: 229 221 210;
+    --brand-ivory: 252 248 240;
+    --brand-ink: 24 22 20;
+    --brand-rush: 217 30 42;
+    --brand-primary: 217 30 42;
+    --brand-primary-hover: 185 22 33;
+    --brand-gold: 217 154 14;
+    --brand-indigo: 217 30 42;
+    background-color: #F7F4EF;
+    color: #181614;
+  }
+
+  .dark [data-client-theme="burger-club"] {
+    --apple-bg: 15 15 16;
+    --apple-card: 26 26 28;
+    --apple-text: 248 244 236;
+    --apple-gray: 184 176 165;
+    --apple-border: 48 45 42;
+    --brand-ivory: 32 30 28;
+    --brand-ink: 248 244 236;
+    --brand-rush: 239 51 64;
+    --brand-primary: 225 38 50;
+    --brand-primary-hover: 196 28 39;
+    --brand-gold: 245 184 46;
+    --brand-indigo: 245 184 46;
+    background-color: #0F0F10;
+    color: #F8F4EC;
+  }
+
+  [data-client-theme="burger-club"] .text-neutral-400,
+  [data-client-theme="burger-club"] .text-neutral-500 {
+    color: #5E5750;
+  }
+
+  .dark [data-client-theme="burger-club"] .text-neutral-400,
+  .dark [data-client-theme="burger-club"] .text-neutral-500 {
+    color: #B8B0A5;
+  }
+
+  /* Super Hot N Spicy Attock Theme: Crisp warm white + Chili Red (#E11D2E) + Herb Green (#15803D) */
+  [data-client-theme="hot-n-spicy"] {
+    --apple-bg: 253 247 246;
+    --apple-card: 255 255 255;
+    --apple-text: 30 24 23;
+    --apple-gray: 102 88 85;
+    --apple-border: 240 222 219;
+    --brand-ivory: 255 244 242;
+    --brand-ink: 30 24 23;
+    --brand-rush: 225 29 46;
+    --brand-primary: 225 29 46;
+    --brand-primary-hover: 190 18 35;
+    --brand-gold: 21 128 61;
+    --brand-indigo: 225 29 46;
+    background-color: #FDF7F6;
+    color: #1E1817;
+  }
+
+  .dark [data-client-theme="hot-n-spicy"] {
+    --apple-bg: 24 16 16;
+    --apple-card: 37 25 25;
+    --apple-text: 252 243 242;
+    --apple-gray: 204 182 179;
+    --apple-border: 72 46 46;
+    --brand-ivory: 44 29 29;
+    --brand-ink: 252 243 242;
+    --brand-rush: 244 63 78;
+    --brand-primary: 225 29 46;
+    --brand-primary-hover: 190 18 35;
+    --brand-gold: 74 222 128;
+    --brand-indigo: 244 63 78;
+    background-color: #181010;
+    color: #FCF3F2;
+  }
+
+  [data-client-theme="hot-n-spicy"] .text-neutral-400,
+  [data-client-theme="hot-n-spicy"] .text-neutral-500 {
+    color: #665855;
+  }
+
+  .dark [data-client-theme="hot-n-spicy"] .text-neutral-400,
+  .dark [data-client-theme="hot-n-spicy"] .text-neutral-500 {
+    color: #CCB6B3;
+  }
+
   * {
     -webkit-tap-highlight-color: transparent;
   }
